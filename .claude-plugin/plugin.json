@@ -1,0 +1,12 @@
+{
+  "name": "critical-rederive",
+  "version": "0.2.0",
+  "description": "Learn from codebases as evidence, not truth: Socratic learning, evidence-based review, architecture reconstruction, and improvement coaching.",
+  "author": {
+    "name": "leeiopd",
+    "url": "https://github.com/leeiopd"
+  },
+  "homepage": "https://github.com/leeiopd/critical-rederive",
+  "repository": "https://github.com/leeiopd/critical-rederive",
+  "keywords": ["learning", "code-review", "architecture", "socratic", "backend", "skill"]
+}

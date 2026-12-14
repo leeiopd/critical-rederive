@@ -1,0 +1,16 @@
+{
+  "name": "critical-rederive",
+  "description": "Critical codebase learning and engineering improvement coaching for backend engineers.",
+  "owner": {
+    "name": "leeiopd",
+    "url": "https://github.com/leeiopd"
+  },
+  "plugins": [
+    {
+      "name": "critical-rederive",
+      "source": "./",
+      "description": "Learn from codebases as evidence, not truth: Socratic learning, evidence-based review, architecture reconstruction, and improvement coaching.",
+      "version": "0.2.0"
+    }
+  ]
+}
