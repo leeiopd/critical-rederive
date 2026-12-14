@@ -44,3 +44,5 @@ For each theme, written to `systemic-weaknesses.md` when persistence is on:
 ```
 
 A theme is worth more coaching time than any single member: coaching the theme's most representative finding first usually unlocks the others.
+
+The theme record is restricted. Learner-facing output shows a theme as a neutral grouping ("묶음 A: 주문 처리 흐름 약점 3건") until the learner has uncovered its members (controlled-disclosure.md §3). A theme's foundational concepts feed the shared nodes of the prerequisite graph.

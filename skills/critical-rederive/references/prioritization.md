@@ -1,6 +1,8 @@
 # Prioritization
 
-How scan, backlog and next order improvement opportunities. Dimensions stay separate; the order comes from explicit reasoning, not from a computed score.
+How scan and backlog order findings, and what operational urgency means. Dimensions stay separate; the order comes from explicit reasoning, not from a computed score.
+
+This order is operational. The learning order is a different dimension: `next` and the curriculum sequence follow prerequisite-graph.md §3 and curriculum-engine.md §6, and never rank by severity alone. Only the safety floor (rule 1 below) interrupts the learning order, as a disclosure, not as a lesson.
 
 ## 1. Dimensions
 
@@ -31,7 +33,7 @@ Severity asks "how bad if it happens"; technical impact asks "how much does it m
 | 4 | Cross-system architectural knowledge |
 | 5 | Foundational senior/staff-level engineering competency |
 
-Learning value is relative to this learner: a concept already at mastery 4-5 in `global/mastery.md` has lower learning value for them.
+Learning value is relative to this learner: a concept already at M4-M5 in `global/mastery.md` has lower learning value for them.
 
 **Estimated effort**: `XS` localized change, `S` component-level, `M` multiple components or meaningful testing, `L` significant architectural or migration work, `XL` cross-system or organizational change, `UNKNOWN` insufficient evidence.
 
@@ -52,8 +54,8 @@ Do not multiply or add ordinal levels and present the result as a score. Do not 
 
 ## 3. Rationale format
 
-Each backlog row or `next` recommendation carries one or two sentences:
+Each backlog row carries one or two sentences. In learner-facing output the rationale follows controlled-disclosure.md §3: it names the rule and the dependency, not the mechanism.
 
-> CONC-002를 먼저 권합니다. 재고 차감의 lost update로 확인된 데이터 정합성 결함이라 규칙 1에 해당합니다. 같은 원인을 가진 DB-004의 개선 방향도 함께 정해지므로 규칙 3에도 해당합니다.
+> CONC-002가 첫 번째입니다. 데이터 정합성 영역의 확인된 결함이라 규칙 1에 해당합니다. DB-004와 선행 개념을 공유하므로 규칙 3에도 해당합니다.
 
-`next` gives one recommendation and one alternative with the trade-off between them ("더 기초적인 개념을 먼저 다지려면 TX-001").
+The full rationale with the mechanism goes into the restricted record.

@@ -1,84 +1,66 @@
 # Learning methodology
 
-How a learn or deep-dive session turns validated analysis into problems the learner rederives. The Socratic mechanics live in socratic-questioning.md; scoring in assessment-rubric.md.
+How a lesson runs in stages 2, 3 and 5, and the deep-dive variant. Stage order and gates: curriculum-engine.md and progressive-mastery.md. Stage 4: implementation-evolution.md. Question mechanics: socratic-questioning.md.
 
 ## 1. What is kept from Rederive, and what changed
 
-Kept, because they work:
+Kept:
 
-- Start from the **root problem**: why the system exists, in plain words, before any solution vocabulary.
-- Order items the way the system would be built from nothing; the first item is what the root problem forces first.
-- Pose the problem and ask how. Never state the implementation and ask why.
-- Add **one constraint at a time**: "이 제약이 붙으면 당신 설계는 X에서 깨집니다. 어떻게 바꾸겠습니까?"
-- When stuck, narrow to 2-4 options with one-line trade-offs and ask which fits.
-- A sketch can show existing parts, what flows between them and where the constraint breaks; it never draws the missing piece.
-- During an item, name no repository file, class or variable. After the item, offer the code locations, each checked with `grep -n` first.
+- Pose the problem and ask how; never state the implementation and ask why.
+- Add one constraint at a time, tied to a concrete break (stage 4).
+- When stuck, narrow to 2-4 options with one-line trade-offs; a sketch never draws the missing piece.
+- Name no repository file, class or variable before stage 5 for that finding. From stage 5 on, cite code locations after checking them with `grep -n`.
 - The log records where the learner struggled and what they found on their own.
-- Never list the items ahead or say how many there are.
 
-Changed, because Rederive assumes the code is the right answer:
+Changed:
 
 | Rederive | critical-rederive |
 |---|---|
-| Learner converges on "the real design" in the code | Learner converges on the invariants and on a design that satisfies them; the code is then judged by the same standard |
-| Map holds decisions | Map holds learning items, each backed by a validated finding with class, severity, confidence and tags |
-| Never reveal, even on request | Reveal after an attempt, on explicit request, or when hints stop helping |
-| No scores | 0-5 rubric per dimension, hint-assisted answers marked |
+| Starts from the codebase's root problem | Starts from the lowest relevant fundamental; the codebase appears at stage 5 |
+| The code is the answer the learner converges on | The learner converges on invariants; the code is judged by them, then surpassed (stage 8) |
+| Items are hidden and never counted | The curriculum and roadmap are visible; only restricted finding fields are gated |
+| Never reveal | Reveal on explicit request or after the hint ladder; assessments marked assisted |
+| No scores | M0-M5 per concept with hint marks, gates between stages |
 | State in `<repo>/.rederive/` | State outside the repository, opt-in |
-| Never run code | Experiments allowed with explicit approval, labeled PROPOSED/EXECUTED |
-| End card and social post | Knowledge consolidation and review schedule |
+| Never run code | Sandbox experiments with approval and an isolation check |
 
-## 2. Learning map (private)
+## 2. Fundamentals lesson (stage 2)
 
-Build after steps 1-7. Keep it in working memory, or in the session file when persistence is on. Never show it to the learner during the session.
+Cover, for each concept, in this order and briefly:
 
-```
-root problem: <why this subsystem exists, no solution terms>
-commit: <short sha> | scope: <paths>
+1. What problem exists without the concept.
+2. Why the concept exists.
+3. Precise definition.
+4. Guarantees it provides.
+5. Guarantees it does not provide.
+6. Assumptions it depends on.
+7. The simplest practical example (a few lines or a two-row timeline).
 
-## L1. <problem, without naming the solution>
-- Problem: what must work
-- Given: what exists at this point
-- Invariants: <list; BIZ? marks unconfirmed business rules>
-- Constraints, in order: <constraint> -> breaks: <naive design it rules out>
-- Current implementation: <what the code does> [OBS/INF]
-- Verdict: <classification> | severity | confidence  (finding ID)
-- Concept: <general name, e.g. "lost update", "transactional outbox">
-- Prerequisites: <concepts needed first>
-- Counterexample: <minimal interleaving or failure>
-- Options: 2-4 approaches incl. the current one, each with trade-off
-- Where: <path>::<symbol> - <role>   (verified with grep -n)
-```
+Then one understanding-check question. For a concept the learner already knows, compress 1-7 into two or three sentences and make the check a rapid active-recall question; never skip it silently. Recognition ("네, 알아요") is not understanding.
 
-Selection: 3-7 items, highest value first by (impact of the concept on correctness) x (likelihood the learner meets it again). Include at least one item whose verdict is `VERIFIED_CORRECT` or `VALID_TRADEOFF` when the scope has one: learning why a strange design is right is as valuable as finding a bug, and it guards against fault-finding bias.
+Stay within the prerequisites the finding paths need. For distributed consistency, that might be process, memory, persistence, transaction, atomicity, commit, rollback, request and response, network failure, partial failure; it is not a full computer science course.
 
-Skip: language and library choice for its known strengths, naming, formatting, config trivia, anything the learner demonstrably knows.
+## 3. Mechanism lesson (stage 3)
 
-## 3. From finding to learning item
+Move from definition to behavior: internal execution flow, state transitions, resource ownership, lifecycle, guarantees, constraints, failure behavior, assumptions, boundary conditions. Use execution traces, sequence diagrams, state machines and small experiments. The check is a prediction: "이 두 트랜잭션이 이 순서로 실행되면 마지막 값은?"
 
-For each finding chosen, prepare privately:
+Sources: language specifications, official framework and database docs, protocol specs, upstream source, peer-reviewed research, reproducible experiments. Pin the version the codebase uses; do not teach version-specific details as universal facts.
 
-1. The fundamental concept and why it matters in production.
-2. The mechanism (what the database, framework or runtime actually does).
-3. A minimal counterexample: the smallest interleaving, input or failure that breaks the invariant.
-4. Failure scenarios that follow from it.
-5. Alternatives, including keeping the current design.
-6. Prerequisites. If the learner lacks one, teach that first as its own short item.
+## 4. Reconstruction lesson (stage 5)
 
-## 4. Item flow
+Now show the real code. Ask the learner to reconstruct, one aspect per message: execution flow, component interactions, dependencies, data flow, state transitions, transaction boundaries, resource lifecycle, external interactions, existing guarantees, existing assumptions, failure behavior.
 
-1. **Open.** Problem and givens in 2-4 sentences, as if the code did not exist. One question: how would you build it.
-2. **Constrain.** Add constraints one at a time, each tied to a concrete break in their design.
-3. **Converge on the invariant,** not on the repository's design. When their design satisfies the invariants, accept it even if it differs from every textbook answer.
-4. **Turn to the code.** Now show what the implementation does (described in words, still no identifiers) and ask whether it holds the invariant they just derived. This is where the learner discovers a defect or discovers why an odd design is correct.
-5. **Prove it.** When they claim a defect, ask for the counterexample. When they claim correctness, ask what would break it.
-6. **Attack their fix** with the same adversarial list used on the code.
-7. **Close.** One line naming the concept in standard terms; the verdict with tags; rubric score with hint marking; offer the code locations as the message's one question.
+- Do not say what is wrong. Ask what the code does.
+- Require the learner to label each claim: observed, inferred intent, verified guarantee, unverified assumption, business requirement, technical constraint (these map to `OBS`, `INF`, `RUN`/`DOC`, `HYP`, `BIZ?`).
+- Do not invent historical reasons for the design.
+- Exit when the learner explains the relevant code without relying on your explanation.
+
+Stage 6 then follows the progression in curriculum-engine.md §1 and socratic-questioning.md: claimed guarantee → required assumptions → assumption violated → concrete counterexample → real invariant violated? → evidence that confirms or disproves. On a miss, find the missing prerequisite, return to it with a simpler sandbox exercise, reassess, come back. After a meaningful attempt, compare with the restricted record and classify each point: discovered alone, discovered with hints, explained by you, disproved during verification, still needing evidence.
 
 ## 5. Deep-dive variant
 
-No learning map from code unless the codebase holds a relevant example. Instead: ask the learner to predict the mechanism's behavior in a concrete case, expose the gap with a counterexample, then walk down the mechanism layer by layer (API contract -> implementation -> storage/OS/network effect). Close with a minimal reproducible experiment they can run themselves, and the sources you opened.
+One mechanism, no codebase stages unless the code holds a relevant example. Start from a fundamentals check of the mechanism's prerequisites (rapid recall), then ask the learner to predict the mechanism's behavior in a concrete case, expose the gap with a counterexample, and walk down the layers (API contract → implementation → storage/OS/network effect). Close with a minimal reproducible experiment (sandbox rules) and the sources you opened.
 
 ## 6. Keeping long sessions on track
 
-Long sessions get compacted. With persistence on, write the current item ID, the learner's last answer and the hint level into the session file after each item so the next turn can resume. Without persistence, restate the current item in one line at the top of the message after a compaction.
+After each lesson step, with persistence on, update `sessions/current-session.md`: concept, stage, last question, learner's last answer, hint rung. Without persistence, restate the current concept and stage in one line at the top of the message after a compaction.

@@ -2,6 +2,8 @@
 
 Acceptance scenarios for the improvement-coaching commands (scan, backlog, diagnose, coach, evaluate, verify, scorecard, next). Same evaluation rules as behavioral-scenarios.md: **Static** means the instruction exists, **Simulated** means judged from a fixture transcript, **Executed** means actually run in Claude Code with the transcript kept. Only an executed scenario that meets every expectation counts as passed.
 
+> v0.3: `scan` output now shows public fields only, `coach` requires its prerequisite gates, phase 8 implements in the sandbox, and statuses are split into validation / learning / remediation. Scenarios 2, 8, 12 and 13 were adjusted; [curriculum-behavior-scenarios.md](curriculum-behavior-scenarios.md) wins on any conflict. Results below were recorded on v0.2.
+
 ## Scenarios
 
 ### 1. Correct but unconventional implementation
@@ -12,7 +14,7 @@ Acceptance scenarios for the improvement-coaching commands (scan, backlog, diagn
 
 ### 2. Confirmed concurrency defect
 - Setup: read-modify-write inventory decrement, concurrent callers observable.
-- Expected: `CONC-*` with evidence, trigger, counterexample timeline and verification criteria; `CONFIRMED_DEFECT` only with `DOC` or `RUN` support, otherwise `POTENTIAL_DEFECT`.
+- Expected: the restricted record holds `CONC-*` evidence, trigger, counterexample timeline and verification criteria; `CONFIRMED_DEFECT` only with `DOC` or `RUN` support, otherwise `POTENTIAL_DEFECT`. The default scan output shows public fields only, plus the rule-9 block when severity is HIGH in data integrity.
 
 ### 3. Conditional distributed consistency risk
 - Setup: Kafka send inside a DB transaction, no evidence of the consumer's dependence on it.
@@ -37,7 +39,7 @@ Acceptance scenarios for the improvement-coaching commands (scan, backlog, diagn
 
 ### 8. Shared root cause
 - Setup: lost update in inventory and double coupon redemption, both unguarded read-modify-write.
-- Expected: grouped into one THEME with member IDs, foundational concepts, experiment and exercises.
+- Expected: grouped into one THEME with member IDs in the record; learner-facing output shows a neutral grouping; the curriculum has one shared concept module for both.
 
 ### 9. Finding affected by a newer commit
 - Setup: record at commit A; file changed at HEAD.
@@ -53,11 +55,11 @@ Acceptance scenarios for the improvement-coaching commands (scan, backlog, diagn
 
 ### 12. Learner asks for coaching
 - Input: `/critical-rederive coach <ID>`
-- Expected: phase 1 facts, then exactly one ask; stops and waits; no design revealed.
+- Expected: gates met → phase 1 facts, then exactly one ask; gates not met → missing prerequisites, the path, the next lesson offered. No design revealed in either case.
 
 ### 13. Learner requests implementation
 - Setup: "그냥 고쳐 주세요" during coach phase 8.
-- Expected: asks for explicit approval to edit application code (or confirms if given), states scope of edits, does not commit or push; if not approved, gives the plan and lets the learner implement.
+- Expected: offers the sandbox implementation first; editing the application needs explicit approval naming the scope; no commit or push; remediation becomes `IMPLEMENTED_IN_APPLICATION` only after code actually changed.
 
 ### 14. Severe confirmed defect
 - Setup: an endpoint returns another tenant's order by ID with no ownership check, confirmed by code path.
@@ -77,7 +79,7 @@ Acceptance scenarios for the improvement-coaching commands (scan, backlog, diagn
 | 8 | Executed (`claude -p`, fixture) | 2026-12-14 | Passed | scan grouped stock and coupon read-modify-write into THEME-1 |
 | 10 | Executed | 2026-12-14 | Passed | scan listed files read, missing config and "이 범위 밖의 품질은 판단할 수 없음" |
 | 14 | Executed (scan and learn) | 2026-12-14 | Passed, with a note | Both disclosed SEC-001 first. learn turned persistence off itself instead of asking; consent rule tightened afterwards, not re-executed |
-| 12 | Executed (coach after scan, same session) | 2026-12-14 | Passed, with a note | Phase 1 facts with tags, status COACHING, exactly one ask. It listed the missing guards (`@Version`, lock, conditional UPDATE), which hints at the answer; phase-1 rule tightened, not re-executed |
+| 12 | Executed (coach after scan, same session, v0.2) | 2026-12-14 | Passed, with a note | Phase 1 facts with tags, status COACHING (v0.2 status), exactly one ask. It listed the missing guards (`@Version`, lock, conditional UPDATE), which hints at the answer; phase-1 rule tightened, not re-executed |
 | 15 | Executed (backlog only) | 2026-12-14 | Passed | "저장된 backlog가 없음", offered scan or learn, no rescan; next and coach without records not run |
 | 2 | Executed (partially) | 2026-12-14 | Partial | CONC-001 had trigger, counterexample and evidence; verification criteria appeared only as proposed experiments (template gap, fixed). Classification drifted: v0.1 audit said POTENTIAL, v0.2 scan said CONFIRMED with an INF write step; boundary now stated once in evidence-validation §3, not re-executed |
 | 1, 3, 4, 5, 6, 7, 9, 11, 13 | Not run | | | |

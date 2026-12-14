@@ -23,10 +23,10 @@ One block per significant finding. Write field values in Korean; keep field name
 - **Alternative approaches**: <2-4 options incl. keeping current design>
 - **Trade-offs**: <cost and new failure modes of each>
 - **Verification method**: <test or experiment> [PROPOSED | WRITTEN | EXECUTED | PASSED: command + result]
-- **Learning opportunity**: <concept, prerequisite, level-3 question to ask>
+- **Learning opportunity**: <concept, prerequisite, M3-level question to ask>
 ```
 
 Rules:
 - Severity is impact if triggered; confidence is certainty. Set them independently.
 - `CONFIRMED_DEFECT` needs a concrete trigger plus `DOC` mechanism or `RUN` reproduction. Otherwise use `POTENTIAL_DEFECT`.
-- This is the in-chat format for audit and diagnose. The persistent record adds the improvement fields in [improvement-finding.md](improvement-finding.md) and lives in `improvements/<ID>/diagnosis.md`; no code excerpts beyond a few lines.
+- This is the in-chat format for audit and diagnose. The persistent record adds the public and restricted fields in [restricted-finding.md](restricted-finding.md) and lives in `improvements/<ID>/diagnosis.md`; no code excerpts beyond a few lines.

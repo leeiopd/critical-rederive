@@ -1,36 +1,36 @@
 # Learning session template
 
-Saved as `repositories/<id>/sessions/<YYYY-MM-DD-HHMM>-<mode>.md` when persistence is on. Also the resume point after compaction. Summaries only; no code excerpts or sensitive data.
+`sessions/current-session.md` is the resume point, overwritten as the session moves; at session end it is also copied to `sessions/<YYYY-MM-DD-HHMM>-<mode>.md`. Summaries only; no code excerpts or sensitive data.
 
 ```markdown
 # Session <YYYY-MM-DD HH:MM> · <mode> · <scope>
 
-- Repository id: <id> | Commit: <short sha> | Duration: <minutes>
-- Root problem: <in the learner's words>
+- Repository id: <id> | Commit: <short sha> | Curriculum: <curriculum-id>
 
-## Current position (update after each item)
-- Item: <L-id> | Question level: <1-6> | Hint rung: <0-5>
+## Current position (update after each step)
+- Concept: <ID name> | Stage: <0-9> | Concept state: <...>
+- Finding in focus: <ID or "-"> | its learning status: <...>
+- Last question: <one line>
 - Learner's last answer: <one line>
+- Hint rung: <0-5> | Pending assessment: <concept/gate or "-"> | Pending lab: <exercise id or "-">
 
-## Items
-### <L-id> <title>
-- Concept: <name> | Linked finding: <finding ID, class>
-- Found on their own: <...>
+## Steps
+### <concept ID or finding ID> <neutral name>
+- Shown on their own: <...>
 - Struggled with: <where, and what got them moving>
 - Misconception: <precise, or "-">
 - Better idea: <only if their design beat the code>
-- Score: <0-5> (U | H1-H5) | Dimensions: <...>
+- Result: <M-level (U | H1-H5)> | gate: <passed / not yet>
 
 ## Consolidation
-- 스스로 찾은 것:
+- 스스로 보인 것 / 힌트 후에 보인 것:
 - 검증된 사항 (tag, source):
 - 남은 불확실성:
 - 일반화 원칙:
-- 실무 영향:
-- 다음 추천 주제:
+- 커리큘럼 위치와 다음 단계:
 - 다음 복습일:
 
 ## Experiments
-| Experiment | Status (PROPOSED / EXECUTED) | Command | Result |
+| Experiment | Where (sandbox path) | Status (PROPOSED / WRITTEN / EXECUTED / PASSED) | Result |
 |---|---|---|---|
 ```

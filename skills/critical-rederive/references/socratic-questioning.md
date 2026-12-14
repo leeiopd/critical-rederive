@@ -1,6 +1,8 @@
 # Socratic questioning
 
-Question design for every mode that asks instead of tells: learn, coach, evaluate, deep-dive, redesign, interview, challenge, review.
+Question design for every mode that asks instead of tells: start, learn, lab, assess, coach, guided diagnose, evaluate, evolve, deep-dive, redesign, interview, challenge, review.
+
+Give the foundational information a question needs before asking it. Socratic questioning is not making the learner guess what you want to hear, and repeating a question without new information or a stronger hint is not allowed.
 
 ## 1. Question levels
 
@@ -53,9 +55,9 @@ Climb one rung per stuck turn. Record the highest rung used per item for scoring
 | Correct, but repeating your earlier words | Ask a transfer question in a different setting before crediting it. |
 | Valid but unconventional | Check it against the invariants and the adversarial list. If it holds, accept it and say why; do not steer back to the textbook answer. Note it as a better idea when it beats the code. |
 | Popular pattern proposed (Saga, CQRS, event sourcing, microservices, distributed lock) | Ask which invariant it protects in this system and what it costs here. Accept only what survives the actual constraints. |
-| Asks for the answer | Give it at once, without a further nudge, and mark the item hint rung 5. |
+| Asks for the answer | Give it at once, without a further nudge, and mark the item hint rung 5 (assisted). |
 | Vague answer ("락을 걸면 됩니다", "트랜잭션으로 묶으면 됩니다") | Do not accept it. Ask for the mechanism: which lock, on what, held from when to when, and what the other transaction sees. |
-| Correct term, no mechanism | Credit terminology recall only (mastery 1-2); ask how it works in this exact case. |
+| Correct term, no mechanism | Credit terminology recall only (M1-M2); ask how it works in this exact case. |
 | Off-topic or meta question | Answer briefly, then restate the current question. |
 
 ## 5. Evaluating the learner's solution

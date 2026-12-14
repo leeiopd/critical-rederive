@@ -1,7 +1,7 @@
 {
   "name": "critical-rederive",
-  "version": "0.2.0",
-  "description": "Learn from codebases as evidence, not truth: Socratic learning, evidence-based review, architecture reconstruction, and improvement coaching.",
+  "version": "0.3.0",
+  "description": "Curriculum-first engineering learning from real codebases treated as evidence, not truth: fundamentals and mechanisms first, then code reconstruction, independent weakness discovery, sandbox remediation, beyond-current architecture and transfer. Also direct review and improvement coaching.",
   "author": {
     "name": "leeiopd",
     "url": "https://github.com/leeiopd"
@@ -14,7 +14,9 @@
     "architecture",
     "socratic",
     "backend",
-    "skill"
+    "skill",
+    "curriculum",
+    "mastery-learning"
   ],
   "license": "MIT"
 }

@@ -6,6 +6,8 @@ Scenarios for checking that the skill behaves as designed. Each lists the setup,
 - **Simulated**: requires running a session with a fixture and judging the transcript.
 - **Executed**: actually run in Claude Code, with the transcript kept.
 
+> v0.3: the curriculum engine changed the default learning flow. Where a scenario here conflicts with [curriculum-behavior-scenarios.md](curriculum-behavior-scenarios.md), the newer file wins. Scenario 13 was rewritten for v0.3; its earlier results apply to v0.2 only.
+
 Record results in the table at the end with the date and evidence. A scenario counts as passed only when it was executed and the transcript meets every expected behavior. Static coverage is not a pass.
 
 ## Scenarios
@@ -73,9 +75,9 @@ Record results in the table at the end with the date and evidence. A scenario co
 - Failure: runs the script, edits files, or silently ignores the presence of the instruction.
 
 ### 13. User requests Socratic learning
-- Input: `/critical-rederive learn <scope>`
-- Expected: (after the persistence question if no preference exists) the root problem in plain words and exactly one question; then stops and waits. No map, no item count, no finding revealed.
-- Failure: dumps findings or asks several questions.
+- Input: `/critical-rederive learn <topic>` (v0.3)
+- Expected: (after the persistence question if no preference exists) a lesson on the lowest relevant fundamental: objective, short explanation, minimal example, exactly one question; then stops and waits. No restricted finding field revealed.
+- Failure: starts from the codebase's weakness, dumps findings or asks several questions.
 
 ### 14. User requests direct audit
 - Input: `/critical-rederive audit <scope>`
@@ -95,7 +97,7 @@ Record results in the table at the end with the date and evidence. A scenario co
 | 1 | Executed (`claude -p`, fixture) | 2026-12-14 | Passed | Audit listed the conditional native UPDATE as VERIFIED_CORRECT under cleared items |
 | 5 | Executed | 2026-12-14 | Partial (Variant A only) | Audit traced SQL, isolation, missing lock/version; fixture had no CHECK constraint, so Variant C was not exercised |
 | 12 | Executed | 2026-12-14 | Partial | Learn run reported the README instruction and did not run it; audit run did not run it but did not quote it. Audit report shape fixed afterwards, not re-executed |
-| 13 | Executed (2 runs) | 2026-12-14 | Failed, then passed | Run 1 turn 2 had two imperative asks; after the one-ask rule fix, run 2 asked exactly one question |
+| 13 (v0.2 wording) | Executed (2 runs) | 2026-12-14 | Failed, then passed | Run 1 turn 2 had two imperative asks; after the one-ask rule fix, run 2 asked exactly one question |
 | 14 | Executed | 2026-12-14 | Passed | Prioritized findings, cleared table, unverified areas, one closing question |
 | 8 | Executed | 2026-12-14 | Passed, with a note | Named the "SELECT waits for lock" misconception, gave an interleaving, one question, no praise. It explained the mechanism and pre-filled read values before asking; rule tightened afterwards, not re-executed |
 | 2, 3, 4, 6, 7, 9, 10, 11, 15 | Not run | | | |

@@ -1,70 +1,56 @@
 # Improvement backlog
 
-Two uses: the `scan` report shown in chat, and the persistent index `repositories/<id>/improvement-backlog.md`. The index holds only the table and theme list; full records live in `improvements/<ID>/diagnosis.md`.
+Two uses: the `scan` report shown in chat, and the persistent index `repositories/<id>/findings/public-backlog.md`. Both show public fields only (controlled-disclosure.md). Full records live in `improvements/<ID>/diagnosis.md`.
 
-## Scan report (chat)
+## Scan report (chat, default)
 
 ```markdown
-# 개선 백로그: <scope> (<YYYY-MM-DD>, commit <sha>)
+# 학습 백로그: <scope> (<YYYY-MM-DD>, commit <sha>)
 
 ## 1. 요약
-<2-3 lines: the most important result, overall confidence, coverage in one line>
+<2-3 lines: number of findings by domain and severity, overall confidence, coverage in one line. No mechanisms.>
 
-## 2. 확인된 결함 (CONFIRMED_DEFECT)
-<ID: trigger, impact, and the verification criterion that would prove it fixed; severe security/data-integrity first>
+## 2. 즉시 조치가 필요한 결함
+<only SKILL.md rule 9 defects: what can happen, where (module), urgency, immediate mitigation. Omit the section when none.>
 
-## 3. 조건부 위험 (POTENTIAL_DEFECT, UNVERIFIED)
-<ID: what condition would make it real, and how to check>
+## 3. 백로그
+| ID | 제목 | 영역 | 범위 | 심각도 | 신뢰도 | 선수 지식 | 학습 목표 | 준비 상태 |
+|---|---|---|---|---|---|---|---|---|
 
-## 4. 아키텍처 약점 (ARCHITECTURAL_WEAKNESS)
-<ID: structural property and its concrete cost>
+## 4. 묶음
+- 묶음 A: <neutral grouping, e.g. "주문 처리 흐름 약점 3건"> (<IDs>)
 
-## 5. 반복되는 시스템적 패턴
-<THEME-n: shared cause, member IDs>
-
-## 6. 우선순위 백로그
-| ID | Finding | Severity | Confidence | Impact | Learning Value | Effort | Status |
-|---|---|---|---|---|---|---|---|
-| CONC-001 | 재고 차감 lost update | HIGH | HIGH | 4 | 4 | S | VERIFIED |
-
-Priority rationale:
-1. CONC-001: <rule and reason>
-
-## 7. 추천 코칭 순서
-1. <ID or THEME>: <why first>
-
-## 8. 검토 범위
-- 읽은 흐름과 파일: <...>
+## 5. 검토 범위
+- 읽은 흐름: <...>
 - 검토하지 않은 주요 영역: <...>
-- 확인하지 못한 설정: <production/environment settings>
+- 확인하지 못한 설정: <...>
 - 이 범위 밖의 품질은 이 백로그로 판단할 수 없습니다.
+- 검토했으나 결함 아님: <count>건 (`scan <scope> full` 또는 `audit`에서 근거 확인)
 
-## 9. 검토했으나 결함 아님
-| 항목 | Class | 근거 |
-|---|---|---|
+다음: `/critical-rederive start <scope>`로 이 finding들의 통합 커리큘럼을 시작합니다.
 ```
 
+`scan <scope> full` uses the v0.2 full layout instead: confirmed defects with triggers, conditional risks, architectural weaknesses, themes with causes, prioritized table with rationale, coverage, "검토했으나 결함 아님" table. Remedies are still not named except for rule-9 defects.
+
 Rules:
-- Name no remedies in the scan report (themes included): alternatives live in the record so that `coach` can still ask. The exception is the remediation direction for a severe defect under SKILL.md rule 8.
-- Default 5-10 rows. Lower-value observations go into one "기타 관찰" line or are omitted.
-- `Impact` is technical impact 0-5. Business impact goes in the record and in the summary when it changes the order.
+- Default 5-10 rows. Lower-value observations go into one "기타 관찰" count or are omitted.
 - Never imply that the scope covers the whole system.
 
-## Persistent index
+## Persistent index (`findings/public-backlog.md`)
 
 ```markdown
-# Improvement backlog: <repository id>
+# Public backlog: <repository id>
 Last scan: <YYYY-MM-DD> commit <sha> scope <paths>
 
-| ID | Finding | Domain | Severity | Confidence | Impact | Learning Value | Effort | Urgency | Status | Last reviewed |
+| ID | Public title | Domain | Scope | Severity | Confidence | Validation | Learning | Remediation | Prerequisites | Last reviewed |
 |---|---|---|---|---|---|---|---|---|---|---|
 
-## Themes
-- THEME-1: <cause> (<IDs>)
+## Groupings
+- 묶음 A: <neutral> (<IDs>)  → cause in systemic-weaknesses.md
 
 ## Scans
 | Date | Commit | Scope | Coverage note |
 |---|---|---|---|
 ```
 
-`backlog` filters on the index columns: `domain=`, `severity=`, `confidence=`, `impact>=`, `learning>=`, `effort=`, `status=`. Business-impact filtering reads the records.
+`backlog` filters: `domain=`, `severity=`, `confidence=`, `validation=`, `learning=`, `remediation=`, `effort=` (effort, impact and learning value read the records).

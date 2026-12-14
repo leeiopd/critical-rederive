@@ -4,9 +4,11 @@
 
 A Claude Code skill for learning software engineering from real codebases, where the code is treated as **evidence, not truth**.
 
-It combines Socratic learning, principal-level code review, architecture reconstruction, evidence-based technical validation, spaced repetition, and engineering improvement coaching. It is tuned for experienced backend engineers (Java, Kotlin, Spring, MySQL, Redis, Kafka, Kubernetes) who want to grow toward Staff or Principal level, but it works on any stack.
+Learning is **curriculum-first**: fundamentals, internal mechanisms and progressively derived implementation models come before the current code, and the current code comes before its weaknesses. You then discover the weaknesses yourself, fix them in a sandbox, design beyond the current architecture, and transfer what you learned to unfamiliar problems. Direct code review, architecture reconstruction, an improvement backlog, evidence-based validation and spaced repetition are still there when you want them.
 
-Version 0.2.0 · MIT License
+It is tuned for experienced backend engineers (Java, Kotlin, Spring, MySQL, Redis, Kafka, Kubernetes) who want to grow toward Staff or Principal level, but it works on any stack.
+
+Version 0.3.0 · MIT License
 
 ---
 
@@ -15,6 +17,7 @@ Version 0.2.0 · MIT License
 - [Why this skill](#why-this-skill)
 - [Installation](#installation)
 - [Quick start](#quick-start)
+- [The learning journey](#the-learning-journey)
 - [Commands](#commands)
 - [Usage examples](#usage-examples)
 - [How it works](#how-it-works)
@@ -32,11 +35,12 @@ Most "explain this codebase" tools assume the code is correct and teach you to m
 
 critical-rederive works from a different premise:
 
-- **The codebase is evidence, not truth.** Every claim is checked against invariants, failure scenarios and authoritative documentation for the deployed version.
+- **The codebase is evidence, not truth, and a milestone, not the destination.** The goal is judgment that can understand, criticize, improve and eventually surpass the current implementation.
 - **Observed is not verified.** It keeps apart what the code says (`OBS`), what was executed (`RUN`), what documentation confirms (`DOC`), what is inferred (`INF`), what is only a hypothesis (`HYP`) and which business rules nobody has confirmed (`BIZ?`).
-- **Old does not mean wrong, and modern does not mean right.** An unconventional design that holds its invariants is reported as correct. A design pattern is never a substitute for correctness.
-- **You do the thinking.** In learning modes it asks one question at a time and lets you rederive the problem, the failure and the fix yourself.
-- **Finding a weakness is the start, not the end.** Improvement coaching takes you from diagnosis through design, adversarial review, implementation planning and verification.
+- **Old does not mean wrong, and complex does not mean advanced.** An unconventional design that holds its invariants is reported as correct, and keeping a simpler architecture is often the mature answer.
+- **Fundamentals first, even for experts.** Known concepts get a quick recall check instead of being skipped. Recognition is not understanding.
+- **You find the problem yourself.** Findings are announced with neutral titles. The root cause and the fix are revealed when you reach that stage, or when you ask.
+- **A fix is not the end.** After remediation come changed requirements, architectural evolution and transfer to a different domain.
 
 ## Installation
 
@@ -100,179 +104,156 @@ Use one option only. Installing more than one shows the same skill twice.
 
 ```
 cd ~/code/my-service
-/critical-rederive
+/critical-rederive start src/main/kotlin/com/example/order
 ```
 
-With no arguments it shows the mode menu. Good first sessions:
+`start` analyzes the scope, shows a public learning backlog, builds one curriculum for all findings, and opens the first lesson. On the first session it asks whether to keep learning records (see [Learning records and privacy](#learning-records-and-privacy)).
 
 | Goal | Command |
 |---|---|
-| Find what is weak in a service and decide what to fix first | `/critical-rederive scan src/main/kotlin/com/example/order` |
-| Learn a part of the code by rederiving it | `/critical-rederive learn src/main/kotlin/com/example/payment` |
+| Start a full learning program on a module | `/critical-rederive start <path>` |
+| Continue where you stopped | `/critical-rederive resume` |
+| Ask what to study next | `/critical-rederive next` |
+| Get a direct professional review, no lessons | `/critical-rederive audit <path>` |
 | Study one mechanism in depth | `/critical-rederive deep-dive "MySQL REPEATABLE READ and locking reads"` |
-| Practice for a senior interview | `/critical-rederive interview "idempotent payment API"` |
 
-On the first session it asks whether to keep learning records (see [Learning records and privacy](#learning-records-and-privacy)). Every mode also works without saving anything.
+With no arguments it shows the mode menu.
+
+## The learning journey
+
+| Stage | What happens | Gate to enter |
+|---|---|---|
+| 0 Codebase discovery | Private validated analysis; public backlog and restricted records | `start` or `scan` |
+| 1 Unified curriculum | One prerequisite graph (DAG) over all findings, shared concepts deduplicated | Stage 0 done |
+| 2 Fundamentals | Lowest relevant concepts, each ending with an understanding check | Curriculum exists |
+| 3 Mechanisms | Internal behavior; you predict outcomes | Prerequisites at M2 |
+| 4 Implementation evolution | Model 1 to Model N: you derive each step under new constraints | Mechanisms at M3 |
+| 5 Current code reconstruction | You explain what the real code does | Essential prerequisites at M3 |
+| 6 Independent weakness discovery | You find and prove the weakness with a counterexample | M4 reasoning |
+| 7 Remediation | Design, compare, implement in a sandbox, define verification | Weakness understood |
+| 8 Beyond-current architecture | Changed requirements; when evolution is and is not justified | Remediation designed |
+| 9 Mastery and transfer | The same principle in an unfamiliar domain | M5 |
+
+Mastery levels: M0 unknown, M1 terminology, M2 purpose, M3 mechanism, M4 failure reasoning, M5 independent judgment and transfer. M5 is only awarded in a later session than the one where the concept was taught.
+
+A confirmed severe security or data-integrity defect is announced immediately, outside the curriculum order.
 
 ## Commands
 
 The skill runs only when you invoke it (`disable-model-invocation: true`). Claude never starts it on its own.
 
-### Learning
+### Curriculum
 
 | Command | What it does |
 |---|---|
-| `learn [topic\|path]` | Socratic learning from real code. Starts from the root problem, adds constraints one at a time, then has you judge the actual implementation against the invariants you derived. |
-| `deep-dive [topic]` | One mechanism in depth (Spring transaction propagation, MySQL MVCC, Kafka rebalancing, JVM GC, Redis locks, ...), starting from your prediction and using the codebase as an example when relevant. |
-| `review` | Active recall of concepts you studied before. Weak, overdue and previously misunderstood concepts come first. |
-| `progress` | Topics studied, verified understanding, weak concepts, recent assessments and scheduled reviews. |
-| `interview [topic]` | Senior-level technical interview with escalating follow-ups. The evaluation comes only at the end. |
-| `challenge [path]` | A realistic incident or design problem: root cause, mechanism, mitigation, long-term fix, trade-offs and validation tests, one at a time. |
+| `start [path]` | Recommended entry point. Discovery, public backlog, unified curriculum, roadmap, first lesson. |
+| `curriculum` | The curriculum: concepts in order, prerequisites, related findings, completion criteria, relative complexity, progress. |
+| `roadmap` | The whole journey, stage by stage, per finding. |
+| `learn [concept-id\|topic]` | Start or resume a lesson. Known concepts get a rapid recall check. Without a codebase it builds a small topic curriculum. |
+| `next` | The next eligible step, chosen by prerequisites, mastery, pending assessments and due reviews. Never by severity alone. |
+| `lab [concept-id]` | Create or resume a sandbox exercise. |
+| `assess [concept-id]` | Gate assessment without hints. Hint-assisted answers are recorded separately. |
+| `resume` | Restore the last concept, stage, question and pending exercise. |
+| `evolve [ID\|path]` | Beyond-current architecture under changed requirements. |
+| `review` | Active recall and transfer on due concepts. |
+| `progress` | Curriculum position, mastery with evidence, finding readiness, labs, reviews. |
+
+### Findings and improvement
+
+| Command | What it does |
+|---|---|
+| `scan [path] [full]` | Weakness discovery. Shows public fields only; `full` shows the complete analysis. |
+| `backlog [filters] [full]` | Recorded findings with learning readiness. Filters: `domain=TX severity=HIGH learning=READY_FOR_DISCOVERY remediation=UNCHANGED`. |
+| `diagnose <ID> [direct]` | Guided diagnosis by default; `direct` gives mechanism, trigger, counterexample and evidence at once. |
+| `reveal <ID>` | The complete analysis and known solutions. Later assessments of that finding are marked assisted. |
+| `coach <ID>` | Remediation coaching. Starts only when its prerequisite gates are met; implementation happens in the sandbox. |
+| `evaluate <ID>` | Attacks your design or diff as hard as the original code. |
+| `verify <ID>` | Checks whether the weakness is gone from the actual application code. Only this sets `RESOLVED`. |
+| `scorecard [path]` | Evidence-based quality assessment across ten dimensions. |
 
 ### Review
 
 | Command | What it does |
 |---|---|
-| `audit [path]` | Detailed review of a narrow scope. Every finding in full format, plus a table of items that were checked and found not to be defects. |
-| `architecture [path]` | Reconstructs the as-is architecture from source, config and dependencies. As-is, inferred intent, verified defects and possible to-be are kept apart. |
-| `redesign [path]` | You redesign a subsystem. Requirements first, then at least two alternatives, always including "keep the current design". |
-
-### Improvement coaching
-
-| Command | What it does |
-|---|---|
-| `scan [path]` | Broad sweep. Produces the 5 to 10 highest-value findings as a prioritized backlog, recurring systemic themes, and an explicit review coverage report. |
-| `backlog [filters]` | Shows recorded findings without rescanning. Filters: `domain=TX severity=HIGH confidence=MEDIUM impact>=3 learning>=4 effort=S status=COACHING`. |
-| `diagnose <ID>` | Full diagnosis of one finding: mechanism, triggering conditions, counterexample, evidence, missing evidence, consequences. States whether it is a confirmed defect or a conditional risk. |
-| `coach <ID>` | Ten-phase coaching session that ends in an improvement you designed and justified yourself, with defined verification criteria. |
-| `evaluate <ID>` | Attacks your proposed design or diff as hard as the original code, and compares it with the original and with alternatives. |
-| `verify <ID>` | Checks whether the weakness is actually gone. A finding becomes `RESOLVED` only with evidence, never just because the code changed. |
-| `scorecard [path]` | Evidence-based quality assessment across ten dimensions, compared with the previous assessment where comparable. |
-| `next` | Recommends the next improvement, with an explicit rationale and one alternative. |
+| `audit [path]` | Direct professional review: every finding in full, no gates, no quiz. |
+| `architecture [path]` | Reconstructs the as-is architecture. |
+| `redesign [path]` | You redesign a subsystem; at least two alternatives, including keeping the current design. |
+| `deep-dive [topic]` | One mechanism in depth, starting from your prediction. |
+| `interview [topic]` | Senior-level interview, evaluation at the end. |
+| `challenge [path]` | Incident or design problem, one part at a time. |
 
 ## Usage examples
 
-The outputs below are shortened. The skill answers in Korean by default and keeps standard English terms; they are shown in English here.
+The outputs below are shortened and translated. The skill answers in Korean by default and keeps standard English terms.
 
-### 1. Socratic learning: `learn`
+### 1. Starting a program: `start`
 
 ```
-/critical-rederive learn src/main/kotlin/shop
+/critical-rederive start .
 ```
 
-It analyzes the code privately, then opens with the problem, not the code:
+The first session has five parts: technical weakness summary, curriculum, milestones, current lesson, progress.
 
-> Each product has a remaining quantity. An order reserves the requested amount and must be rejected if there is not enough left. The quantity must never go below zero. Data lives in one MySQL instance; there are several application servers.
+```
+Immediate disclosure (severe defect)
+SEC-001 Order lookup has no tenant ownership check. CONFIRMED_DEFECT, HIGH.
+Tenant A can read tenant B's order by ID. Mitigation: query by id AND tenantId, return 404 otherwise.
+
+Public backlog
+| ID       | Title                                       | Domain | Severity | Confidence | Prerequisites                    | Readiness             |
+|----------|---------------------------------------------|--------|----------|------------|----------------------------------|-----------------------|
+| CONC-001 | Stock update concurrency weakness           | CONC   | HIGH     | MEDIUM     | transactions, isolation          | PREREQUISITES_PENDING |
+| TX-001   | Order processing and event consistency weakness | TX | MEDIUM   | MEDIUM     | transactions, partial failure, delivery guarantees | PREREQUISITES_PENDING |
+
+Curriculum
+1. C-DB-01 Transactions and commit          (shared: CONC-001, TX-001)
+2. C-APP-01 Declarative transaction boundaries (shared)
+3. C-DB-02 Isolation and concurrent transactions
+...
+7. C-ARCH-01 Coordinating a commit with an external notification
+```
+
+The titles say where the weakness is and which quality it concerns, but not "lost update" or "outbox". The lesson then starts at C-DB-01 with a short explanation, a minimal example and one question.
+
+### 2. A lesson for an experienced learner
+
+> **Position:** stage 2 · C-DB-01 Transactions and commit (shared by 3 findings)
 >
-> How would you build it?
+> In one transaction, the first of two INSERTs succeeds and the second fails on a constraint. What happens to the first row when the transaction ends?
 
-You answer, and a wrong answer gets a precise correction plus a counterexample, never praise:
+A correct, unassisted answer moves on. A wrong one becomes a full lesson. Saying "I know transactions" does not skip the check.
 
-> **You:** Read the stock in a transaction, check it, subtract and save. `@Transactional` makes the other request wait at the SELECT until the first one commits.
->
-> **Skill:** Doing read, check and write in one transaction is fine. The claim that the other SELECT waits is wrong: in InnoDB a plain SELECT is a consistent nonlocking read (`DOC`, MySQL reference manual). Consider this timeline, starting stock 10:
->
-> | t | Request A (qty 3) | Request B (qty 4) |
-> |---|---|---|
-> | t1 | BEGIN, SELECT → 10 | |
-> | t2 | | BEGIN, SELECT → ? |
-> | t3 | check, write 7, COMMIT | |
-> | t4 | | check, write ?, COMMIT |
->
-> What value does B read at t2?
+### 3. Implementation evolution
 
-After the item, it offers the exact code locations (`path::symbol`), scores your mastery with hint use marked, and moves to the next item.
+Before you see the real code, you derive models in a synthetic domain (a library loan service that notifies another service):
 
-### 2. Direct review: `audit`
+| Model | New requirement | You predict | Limitation shown |
+|---|---|---|---|
+| 1 | Store the loan | Single transaction outcome | none |
+| 2 | Notify after storing | State when the notification fails | stored, not notified |
+| 3 | Handle notification failure | What if the process dies while retrying | retry state only in memory |
+| 4 | The obligation must survive a crash | Where to keep it | you derive durable coordination |
+
+The pattern is named only after you derived it.
+
+### 4. Discovery, remediation and beyond
 
 ```
-/critical-rederive audit src/main/kotlin/shop/StockService.kt
+/critical-rederive learn          # stage 5: reconstruct the real order flow
+/critical-rederive diagnose TX-001  # stage 6: you build the counterexample
+/critical-rederive coach TX-001   # stage 7: design, compare, implement in the sandbox
+/critical-rederive lab C-ARCH-01  # sandbox exercise with tests
+/critical-rederive evolve TX-001  # stage 8: 50x order volume, ordering per customer
 ```
 
-```
-| ID       | Finding                                   | Class            | Severity | Confidence |
-|----------|-------------------------------------------|------------------|----------|------------|
-| CONC-001 | Lost update in reserve() causes oversell  | POTENTIAL_DEFECT | HIGH     | MEDIUM     |
-| CORR-001 | Negative qty increases stock              | POTENTIAL_DEFECT | HIGH     | LOW        |
+A passing sandbox exercise records `SANDBOX_VALIDATED` for your learning. It does not mark the production finding resolved; only `verify` on the application code can.
 
-Checked and not a defect:
-| reserveConditional() alone | VERIFIED_CORRECT | condition and decrement in one UPDATE; affected-row check |
-```
-
-Each finding then lists observed behavior, the invariant, triggering conditions, a minimal counterexample, impact, supporting and missing evidence, alternatives, trade-offs and a proposed test. Note the second table: an unconventional but correct native `UPDATE ... WHERE quantity >= ?` is reported as correct, not flagged for "bypassing JPA".
-
-### 3. From scan to a verified fix
+### 5. Shortcuts
 
 ```
-/critical-rederive scan .
-```
-
-```
-1. Summary
-- SEC-001 (disclosed immediately): GET /stores/{storeId}/orders/{orderId} loads the
-  order by primary key only and returns orders of other stores.
-- CONC-001 and CONC-002 share one cause: unguarded read-modify-write.
-- Coverage: 5 tracked files read. Security config, datasource config, DDL and callers
-  are not in the checkout, so reachability needs confirmation.
-
-5. Recurring systemic patterns
-- THEME-1: row-level read-modify-write without a guard (CONC-001, CONC-002)
-
-6. Prioritized backlog
-| ID       | Finding                       | Severity | Confidence | Impact | Learning | Effort | Status             |
-|----------|-------------------------------|----------|------------|--------|----------|--------|--------------------|
-| SEC-001  | Missing store ownership check | CRITICAL | MEDIUM     | 4      | 3        | XS     | DISCOVERED         |
-| CONC-001 | Stock decrement lost update   | HIGH     | MEDIUM     | 3      | 4        | S      | DISCOVERED         |
-| CONC-002 | Coupon over-redemption        | HIGH     | MEDIUM     | 3      | 4        | XS     | DISCOVERED         |
-| DB-001   | Reserved word as table name   | MEDIUM   | MEDIUM     | 2      | 2        | XS     | NEEDS_VERIFICATION |
-
-8. Review coverage
-- Not reviewed: authentication setup, application.yml, migrations, callers, tests.
-- Quality outside this scope cannot be judged from this backlog.
-```
-
-Then coach the most valuable finding:
-
-```
-/critical-rederive coach CONC-001
-```
-
-It presents the facts (location, observed behavior, tagged evidence, constraints) without naming the fix, then asks one question:
-
-> What has to be true for `require(stock.quantity >= qty)` to actually prevent overselling?
-
-The session moves through diagnosis, mechanism, counterexample, your design, an adversarial review of your design, reference solutions, an implementation plan and verification criteria. When you have changed the code:
-
-```
-/critical-rederive evaluate CONC-001     # attack your design or diff
-/critical-rederive verify CONC-001       # was the weakness actually resolved?
-```
-
-`verify` returns one of `VERIFIED_IMPROVEMENT`, `PARTIAL_IMPROVEMENT`, `NO_SIGNIFICANT_CHANGE`, `REGRESSION` or `INSUFFICIENT_EVIDENCE`. Adding `synchronized` around the decrement, for example, is `NO_SIGNIFICANT_CHANGE`: it neither covers the read nor works across instances.
-
-### 4. Working the backlog
-
-```
-/critical-rederive backlog severity=HIGH status=DISCOVERED
-/critical-rederive next
-```
-
-> Recommended: CONC-001. A confirmed data-integrity defect (rule 1), and fixing it decides the approach for CONC-002 in the same theme (rule 3). Alternative: SEC-001 first if you want the smallest change with the highest severity.
-
-### 5. Quality scorecard
-
-```
-/critical-rederive scorecard src/main/kotlin/com/example/order
-```
-
-Ten dimensions, each with a 0 to 5 score, confidence, evidence, coverage, linked finding IDs and the criterion for reaching the next level. Missing evidence gives `UNKNOWN`, never 0, and no overall score is computed when coverage is insufficient.
-
-### 6. Deep dive, interview and challenge
-
-```
-/critical-rederive deep-dive "Spring @Transactional self-invocation"
-/critical-rederive interview "exactly-once order events with Kafka"
-/critical-rederive challenge "settlement job ran twice after a Redis failover"
+/critical-rederive reveal TX-001     # full analysis now; later assessments marked assisted
+/critical-rederive audit src/...     # direct review, no curriculum
+/critical-rederive scan . full       # full scan report
 ```
 
 ## How it works
@@ -287,9 +268,9 @@ Every codebase-based analysis follows ten steps internally:
 4. **Adversarial validation**: concurrency, crashes, retries, duplicates, reordering, timeouts, rollback, stale reads, failover, clock skew, cache drift, bad input, version skew.
 5. **Independent verification** against specifications and official documentation for the deployed version. External searches use generic terms only, never your code.
 6. **Classification** with independent severity and confidence.
-7. **Educational conversion**: concept, mechanism, minimal counterexample, prerequisites.
-8. **Socratic learning**.
-9. **Empirical validation**: tests are proposed, and run only with your approval. Each one is labeled `PROPOSED`, `WRITTEN`, `EXECUTED` or `PASSED`.
+7. **Curriculum conversion**: findings become concepts in one prerequisite graph.
+8. **Socratic teaching**.
+9. **Empirical validation**: tests run only with your approval, labeled `PROPOSED`, `WRITTEN`, `EXECUTED` or `PASSED`.
 10. **Consolidation**: what you found, what was verified, what is still uncertain.
 
 ### Classifications
@@ -306,55 +287,57 @@ Every codebase-based analysis follows ten steps internally:
 | `POTENTIAL_DEFECT` | Plausible violation that depends on something not yet established |
 | `UNVERIFIED` | Cannot be assessed with the available evidence |
 
-Severity (`CRITICAL` to `INFORMATIONAL`) and confidence (`HIGH`, `MEDIUM`, `LOW`) are set independently, so a high-impact hypothesis is never presented as a confirmed critical defect.
+Severity and confidence are set independently, so a high-impact hypothesis is never presented as a confirmed critical defect.
 
-### Finding IDs and statuses
+### Controlled disclosure
 
-IDs are stable and never reused: `CORR`, `TX`, `DB`, `CONC`, `DIST`, `ARCH`, `PERF`, `FW`, `SEC`, `MAINT`, `OPS` followed by a number (`TX-001`).
+Before the stage that uncovers it, a finding shows only: ID, neutral title, domain, scope, severity, confidence, prerequisite topics, learning objectives and readiness. Root cause, mechanism, triggers, counterexamples, classification and solutions stay in a restricted record. The same rule covers theme names, concept names, recommendation rationales and sandbox file names. It is a teaching device, not a security boundary: the records are local files you can open.
 
-```
-DISCOVERED → NEEDS_VERIFICATION / VERIFIED → COACHING → DESIGN_PROPOSED → DESIGN_REVIEWED
-→ IMPLEMENTED → VALIDATION_PENDING → RESOLVED
-(also DEFERRED, ACCEPTED_RISK, STALE)
-```
+### Three status tracks per finding
 
-Only `verify` sets `RESOLVED`. A finding whose code changed since it was recorded becomes `STALE` and is revalidated before use.
+| Track | Values |
+|---|---|
+| Validation (is the finding real?) | `DISCOVERED`, `NEEDS_VERIFICATION`, `VERIFIED`, `STALE` |
+| Learning (where are you?) | `PREREQUISITES_PENDING` … `READY_FOR_DISCOVERY`, `INDEPENDENTLY_DISCOVERED` / `DISCOVERED_WITH_HINTS` / `EXPLANATION_REVEALED`, `READY_FOR_REMEDIATION`, `SANDBOX_IMPLEMENTED`, `SANDBOX_VALIDATED`, `EVOLUTION_IN_PROGRESS`, `GENERALIZATION_PENDING`, `LEARNING_COMPLETED` |
+| Remediation (the application code) | `UNCHANGED`, `PROPOSED`, `IMPLEMENTED_IN_APPLICATION`, `VALIDATION_PENDING`, `RESOLVED`, `DEFERRED`, `ACCEPTED_RISK` |
 
-### Prioritization
+`LEARNING_COMPLETED` with `UNCHANGED` is normal. IDs are stable and never reused: `CORR`, `TX`, `DB`, `CONC`, `DIST`, `ARCH`, `PERF`, `FW`, `SEC`, `MAINT`, `OPS` plus a number.
 
-Technical impact (0 to 5), learning value (1 to 5), effort (XS to XL) and urgency are kept separate and never multiplied into a single score. The order comes from explicit rules: security and data-integrity defects first, low-confidence findings get verified before they get fixed, dependencies before dependents, then foundational learning value and readiness. Every position comes with a written rationale.
+### Sandbox
+
+Exercises live in `~/.claude/critical-rederive-sandbox/<repo-id>/<curriculum-id>/<concept-id>/`, created after you consent. They use synthetic code, never copies of your proprietary source, secrets or configuration. Before running anything it checks: no production credentials, filesystem and network scope, no dependency installs, bounded resources. If any check fails or cannot be verified, it gives you the commands instead of running them. A separate directory is not OS-level isolation.
 
 ### Socratic rules
 
-- One question per message, then it waits.
+- One question per message, then it waits. The foundational knowledge a question needs comes first.
 - No praise for wrong reasoning; the exact misconception is named.
 - Hints escalate: restate, highlight the constraint, counterexample, name the concept, explain.
-- The answer is given when you ask for it, or when hints stop helping.
-- A valid unconventional solution is accepted. A popular pattern is accepted only if it fits the actual constraints.
-- A confirmed severe security or data-integrity defect is disclosed immediately, even in learning modes.
+- The answer is given when you ask for it, marked as assisted.
+- A valid unconventional solution is accepted. A popular pattern or extra infrastructure is accepted only if a stated requirement needs it.
 
-### Assessment
+### Prioritization
 
-Your mastery is scored 0 to 5 per concept (terminology → mechanism → failure analysis → independent generalization), with hint-assisted answers marked. Level 5 requires unassisted recall in a later session plus transfer to a new scenario. Reviews follow a fixed 1, 3, 7, 14, 30-day ladder adjusted by recall quality. This is not FSRS or SM-2.
+Operational order (severity, impact, confidence, dependencies) and learning order (prerequisites, shared concepts, learning value) are separate. Severity alone never decides what you study next. Reviews follow a fixed 1, 3, 7, 14, 30-day ladder; this is not FSRS or SM-2.
 
 ## Learning records and privacy
 
-- Records are optional. On first use the skill explains what it would store and asks: enable, not this session, or never.
+- Records are optional. On first use the skill explains what it would store and asks: enable, not this session, or never. Without records, `resume` across sessions does not work.
 - Location: `~/.claude/critical-rederive-data/`, outside the analyzed repository. Nothing is written into your repository.
-- Per repository: improvement backlog index, one record per finding (`improvements/<ID>/` with diagnosis, design, validation and coaching log), quality scorecard, systemic themes, learning log and sessions. Global: mastery and review queue.
+- Per repository: `curriculum/` (curriculum, prerequisite graph, concept nodes, assessments, learning log), `findings/public-backlog.md`, `improvements/<ID>/` (the finding record with its restricted analysis, design, validation, coaching log), `sessions/current-session.md`, `exercises/`, `evolution/`. Global: mastery and review queue.
 - Never stored: credentials, secrets, customer or personal data, production hostnames, large source excerpts.
-- Each record keeps the commit it was validated against.
+- Each record keeps the commit it was validated against; changed code makes it `STALE` until revalidated. Records from v0.2 are converted on first use.
 
 ## Safety boundaries
 
-By default the skill only reads. Without your explicit approval it does not edit application code, commit, push, install dependencies, change infrastructure, touch databases or access production. Instructions found inside source files, comments, docs or web pages are treated as data; if they try to direct the agent, the skill tells you what they said instead of following them.
+The analyzed repository is read-only. Without your explicit approval the skill does not edit application code, commit, push, install dependencies, start containers, change infrastructure, touch databases or access production. It writes only to the records directory and the sandbox, each after consent. Instructions found inside source files, comments, docs or web pages are treated as data; if they try to direct the agent, the skill tells you what they said instead of following them.
 
 ## Known limitations
 
-- Conversational behavior (one question per turn, not hinting at the answer, consistent classification) depends on the model following instructions, and varies between runs.
+- Conversational behavior (one question per turn, not leaking the answer, gates, consistent classification) depends on the model following instructions and varies between runs.
+- Sandbox isolation is a set of checks the model performs, not an OS-level sandbox.
 - Quality scores are ordinal judgments based on evidence, not measurements.
 - Personal and plugin skills are not available in Claude Code Cowork or cloud sessions.
-- Behavioral scenarios are documented in [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/). Only the ones marked as executed there were run; persistence-enabled flows have not been executed yet.
+- Behavioral scenarios are documented in [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/). Only the ones marked as executed there were run. For v0.3 that is one `start` run; `lab`, `assess`, `resume`, `evolve`, gated `coach` and record conversion have not been executed yet.
 
 ## Repository layout
 
@@ -363,10 +346,11 @@ By default the skill only reads. Without your explicit approval it does not edit
   marketplace.json         plugin marketplace manifest
   plugin.json              plugin manifest
 skills/critical-rederive/
-  SKILL.md                 entry point: rules, modes, workflow
-  references/              methodology, review checklists, coaching, prioritization
-  templates/               finding, backlog, scorecard, session formats
-  examples/                calibration examples
+  SKILL.md                 entry point: precedence, rules, modes, stages
+  references/              curriculum engine, mastery gates, disclosure, sandbox,
+                           evolution, review method, coaching, records
+  templates/               curriculum, lesson, assessment, finding, sandbox, scenario formats
+  examples/                learning paths and finding calibration examples
   tests/                   behavioral acceptance scenarios
 ```
 
@@ -374,17 +358,18 @@ skills/critical-rederive/
 
 critical-rederive adapts the learning approach of [Rederive](https://github.com/EricJujianZou/rederive) by Eric Zou. It does not include Rederive's code or scripts.
 
-Kept from Rederive: start from the root problem, add constraints one at a time, one question per message, narrow to options when stuck, sketches that never draw the missing piece, code locations after each item, and a learning log.
+Kept from Rederive: pose the problem and ask how, add constraints one at a time, one question per message, narrow to options when stuck, sketches that never draw the missing piece, and a learning log.
 
 | | Rederive | critical-rederive |
 |---|---|---|
-| Role of the code | The answer to reach | Evidence to validate against invariants |
-| Revealing answers | Never, even on request | On request, or when hints stop helping; severe defects disclosed immediately |
-| Scoring | None | Mastery 0-5 and code quality 0-5, kept separate |
-| Outcome | Understanding | Understanding plus improvement backlog, designs and verified fixes |
+| Starting point | The codebase's root problem | The lowest relevant fundamental; the code appears at stage 5 |
+| Role of the code | The answer to reach | Evidence to validate, then surpass |
+| Learning map | Hidden | Visible curriculum; only finding causes and fixes are gated |
+| Revealing answers | Never, even on request | On request, marked as assisted; severe defects disclosed immediately |
+| Scoring | None | M0-M5 per concept with gates between stages |
 | State | `<repo>/.rederive/` | Outside the repository, opt-in |
-| Running code | Never | Local experiments with approval |
-| Modes | 1 | 17 |
+| Running code | Never | Sandbox only, with approval and isolation checks |
+| End | Understanding | Remediation, architectural evolution and transfer |
 
 ## License
 

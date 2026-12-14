@@ -2,23 +2,27 @@
 
 How to score the learner. Scores are evidence-based notes for planning reviews, not labels for the person.
 
-## 1. Scale (0-5)
+## 1. Scale (M0-M5)
 
-| Score | Meaning | Evidence required |
+| Level | Meaning | Evidence required |
 |---|---|---|
-| 0 | Unknown | Not yet assessed, or no recognition |
-| 1 | Recognizes terminology | Can name the concept, cannot explain it |
-| 2 | Explains basic concepts | Correct definition and typical use |
-| 3 | Explains internal mechanisms | Predicts behavior from the mechanism in a concrete case |
-| 4 | Analyzes failure scenarios and alternatives | Constructs counterexamples; compares designs with trade-offs |
-| 5 | Generalizes and validates independently | Unassisted recall **and** correct transfer to a new scenario, with a proposed verification |
+| M0 Unknown | Not demonstrated | Not yet assessed, or no recognition |
+| M1 Terminology | Recognizes and defines the concept | Correct definition |
+| M2 Purpose | Explains why it exists and what problem it solves | The problem without it, and what it guarantees |
+| M3 Mechanism | Explains internal behavior, guarantees and limits; predicts results | A correct prediction in a concrete case |
+| M4 Failure reasoning | Constructs counterexamples, analyzes failures, finds wrong assumptions | A counterexample that violates a stated invariant |
+| M5 Independent judgment | Designs, validates, compares alternatives, transfers to a different context | Unassisted design **and** transfer to an unfamiliar scenario, with a proposed verification |
+
+Records made before the M-scale with plain 0-5 numbers map one to one (3 → M3).
 
 Rules:
 
-- Level 5 requires both unassisted recall in a later session (review mode) and transfer to a scenario not discussed before. It cannot be awarded in the session where the concept was first taught.
-- Repeating your explanation is not evidence above level 2. Ask a transfer question before crediting more.
-- A hint-assisted answer is recorded with its hint rung: `3 (H2)` means level-3 reasoning reached after hint rung 2. Unassisted is `3 (U)`.
-- Scores can go down. A later wrong answer on the same concept lowers the recorded level.
+- M5 requires unassisted reasoning in a later session than the one where the concept was first taught, plus transfer to a scenario not discussed before (knowledge-transfer.md). So `LEARNING_COMPLETED` takes at least two sessions.
+- Repeating your explanation is not evidence above M2. Ask a transfer or prediction question before crediting more.
+- A hint-assisted answer is recorded with its hint rung: `M3 (H2)` means M3 reasoning reached after hint rung 2. Unassisted is `M3 (U)`.
+- Answers about a finding whose restricted analysis was revealed are marked assisted (`H5`) for that finding.
+- Levels can go down. A later wrong answer on the same concept lowers the recorded level and sets `NEEDS_REINFORCEMENT`.
+- Gates between stages use these levels (progressive-mastery.md §1).
 
 ## 2. Dimensions
 
@@ -40,7 +44,7 @@ Per concept per session:
 
 ```
 concept: <name>  domain: <e.g. transactions>
-score: <0-5> (U|H1-H5)   dimensions: {mechanism: 3(U), failure: 4(H2), ...}
+level: <M0-M5> (U|H1-H5)   dimensions: {mechanism: M3(U), failure: M4(H2), ...}
 misconception: <precise statement, if any>
 evidence: <one line quoting or paraphrasing the decisive answer>
 ```

@@ -1,97 +1,102 @@
 # critical-rederive
 
-작성일: 2026-12-14 · 버전: 0.2.0 (엔지니어링 개선 코칭 추가)
+작성일: 2026-12-14 · 버전: 0.3.0 (커리큘럼 우선 학습 엔진)
 
-코드베이스를 정답이 아닌 증거로 보고 학습하는 Claude Code 개인 스킬입니다. Rederive의 소크라테스식 재유도 학습에 Principal 수준 코드 리뷰, 아키텍처 검증, 근거 기반 판정, 간격 반복 복습, 개선 코칭(약점 발견 → 우선순위 → 설계 → 검증)을 더했습니다.
+코드베이스를 정답이 아닌 증거로 보고 학습하는 Claude Code 개인 스킬입니다. 기본 학습 흐름은 커리큘럼 우선입니다. 기초 개념, 내부 메커니즘, 단계별 구현 모델을 먼저 익히고, 그다음 현재 코드를 재구성합니다. 이어서 약점을 직접 찾고, 샌드박스에서 개선하고, 현재 구조 너머의 설계와 다른 영역으로의 전이까지 진행합니다. 직접 코드 리뷰(`audit`), 아키텍처 검증, 개선 백로그, 근거 기반 판정, 간격 반복 복습은 그대로 있습니다.
 
 ## 1. 설치
 
 | 방법 | 명령 | 실행 이름 |
 |---|---|---|
-| Claude Code 플러그인 | `/plugin marketplace add leeiopd/critical-rederive` 다음 `/plugin install critical-rederive@critical-rederive` | `/critical-rederive:critical-rederive` |
+| Claude Code 플러그인 | `claude plugin install critical-rederive --marketplace leeiopd/critical-rederive` (2.1.275 이상) | `/critical-rederive:critical-rederive` |
 | 개인 스킬로 복사 | 저장소를 받은 뒤 `cp -R skills/critical-rederive ~/.claude/skills/` | `/critical-rederive` |
 
-두 방법을 함께 쓰면 같은 스킬이 두 번 보입니다. 하나만 쓰세요. 비공개 저장소이면 `gh auth login`으로 저장소 접근 권한이 있는 계정이 필요합니다.
+두 방법을 함께 쓰면 같은 스킬이 두 번 보입니다. 하나만 쓰세요.
 
 ## 2. 사용법
 
-`disable-model-invocation: true`라서 Claude가 스스로 실행하지 않습니다. 직접 입력해야 실행됩니다. 인자 없이 실행하면 모드 목록을 보여 줍니다.
+`disable-model-invocation: true`라서 Claude가 스스로 실행하지 않습니다. 직접 입력해야 실행됩니다. 인자 없이 실행하면 모드 목록을 보여 줍니다. 처음에는 `start <범위>`로 시작합니다.
 
 | 구분 | 명령 | 용도 |
 |---|---|---|
-| 학습 | `learn [주제/범위]` | 실제 코드로 소크라테스식 학습 |
-| 학습 | `deep-dive [기술 주제]` | 메커니즘 하나를 깊게 다룸 |
-| 학습 | `review` | 지난 개념 능동 회상 |
-| 학습 | `progress` | 학습 현황 |
-| 학습 | `interview [주제]` | 시니어 기술 면접, 종료 후 평가 |
-| 학습 | `challenge [범위]` | 장애·설계 문제 풀이 |
-| 리뷰 | `audit [범위]` | 좁은 범위 상세 리뷰, finding 전체 형식 |
-| 리뷰 | `architecture [범위]` | as-is 아키텍처 재구성 |
-| 리뷰 | `redesign [범위]` | 하위 시스템 재설계 훈련 |
-| 개선 | `scan [범위]` NEW | 넓은 범위 약점 탐색, 상위 5~10건 개선 백로그, 반복 패턴, 검토 범위 |
-| 개선 | `backlog [필터]` NEW | 기록된 백로그 조회(재스캔 안 함). `domain=TX severity=HIGH status=COACHING` 형식 필터 |
-| 개선 | `diagnose <ID>` NEW | finding 하나의 메커니즘·조건·반례·근거 진단 |
-| 개선 | `coach <ID>` NEW | 10단계 개선 코칭 |
-| 개선 | `evaluate <ID>` NEW | 학습자 설계·구현 검토, 원본·대안과 비교 |
-| 개선 | `verify <ID>` NEW | 실제 해결 여부 검증. 코드 변경만으로 RESOLVED 처리 안 함 |
-| 개선 | `scorecard [범위]` NEW | 10개 차원 품질 점수(0~5, N/A, UNKNOWN), 이전 평가와 비교 |
-| 개선 | `next` NEW | 다음 개선 대상 추천(근거 포함) |
+| 커리큘럼 | `start [범위]` NEW | 코드 분석, 공개 백로그, 통합 커리큘럼, 로드맵, 첫 수업 |
+| 커리큘럼 | `curriculum` NEW | 통합 커리큘럼(선수 관계, 관련 finding, 완료 기준, 상대 복잡도, 진행) |
+| 커리큘럼 | `roadmap` NEW | 단계 0~9 전체 여정 |
+| 커리큘럼 | `learn [개념 ID/주제]` 변경 | 커리큘럼 수업 시작·재개. 아는 개념도 빠른 회상 확인 |
+| 커리큘럼 | `next` 변경 | 선수 관계·숙련도·대기 평가·복습 기준 다음 단계 추천. 심각도만으로 고르지 않음 |
+| 커리큘럼 | `lab [개념 ID]` NEW | 샌드박스 실습 생성·재개 |
+| 커리큘럼 | `assess [개념 ID]` NEW | 게이트 평가. 힌트 사용은 따로 기록 |
+| 커리큘럼 | `resume` NEW | 마지막 수업 위치 복원 |
+| 커리큘럼 | `evolve [ID/범위]` NEW | 바뀐 요구 아래 현재 구조 너머의 설계 |
+| 커리큘럼 | `progress`, `review` | 학습 현황, 능동 회상과 전이 |
+| 결함·개선 | `scan [범위] [full]` 변경 | 약점 탐색. 기본은 공개 항목만 |
+| 결함·개선 | `backlog [필터] [full]` 변경 | 공개 백로그와 학습 준비 상태 |
+| 결함·개선 | `diagnose <ID> [direct]` 변경 | 기본은 안내형 진단. `direct`면 바로 전체 진단 |
+| 결함·개선 | `reveal <ID>` NEW | 전체 분석과 알려진 해법 공개. 이후 평가는 보조로 기록 |
+| 결함·개선 | `coach <ID>` 변경 | 개선 코칭. 선수 게이트를 통과해야 시작, 구현은 샌드박스 |
+| 결함·개선 | `evaluate <ID>`, `verify <ID>`, `scorecard [범위]` | 설계 검토, 실제 코드 해결 검증, 품질 점수 |
+| 리뷰 | `audit [범위]` | 직접 리뷰. 게이트와 질문 없이 전체 공개 |
+| 리뷰 | `architecture`, `redesign`, `deep-dive`, `interview`, `challenge` | 기존과 같음 |
 
 모든 명령은 `/critical-rederive`로 시작합니다.
 
-## 3. 구성
+## 3. 학습 단계
 
-| 경로 | 내용 |
-|---|---|
-| `SKILL.md` | 필수 규칙 10개, 명령 해석, 모드 표, 세션 시작, 검증 10단계 요약, 모드별 절차 |
-| `references/evidence-validation.md` | 근거 태그, 10단계 상세, 분류 9종과 경계, finding ID 접두어, 출처 우선순위 |
-| `references/quality-assessment.md` NEW | scan 방법, 추가 탐색 영역(정확성·성능·프레임워크·유지보수성), 품질 점수 기준 |
-| `references/prioritization.md` NEW | 기술 영향·학습 가치·노력·긴급도, 정렬 규칙, 근거 작성 형식 |
-| `references/systemic-analysis.md` NEW | 지역 결함과 시스템적 약점 구분, 학습 테마 기록 |
-| `references/improvement-coaching.md` NEW | 코칭 10단계별 산출물과 완료 조건, 상태 전이, evaluate |
-| `references/regression-validation.md` NEW | 전후 비교 축, 결과 5종, 테스트 상태 표기 |
-| `references/learning-methodology.md` | 학습 지도, 항목 진행 |
-| `references/socratic-questioning.md` | 질문 단계, 힌트 사다리, 답변 처리 |
-| `references/code-review.md` | 리뷰 우선순위, 오탐 방지, 심각도, audit 보고 형식 |
-| `references/backend-review-checklist.md` | 도메인별 점검 질문 |
-| `references/architecture-review.md` | 아키텍처 재구성과 재설계 |
-| `references/assessment-rubric.md` | 학습자 숙련도 0~5 |
-| `references/spaced-repetition.md` | 저장 구조, finding 상태 12종, stale 처리, 복습 간격 |
-| `templates/` | technical-finding, improvement-finding NEW, improvement-backlog NEW, coaching-session NEW, quality-scorecard NEW, before-after-review NEW, architecture-map, learning-session, progress |
-| `examples/` | 기존 3개 + transaction-improvement NEW, concurrency-improvement NEW, architecture-improvement NEW |
-| `tests/` | behavioral-scenarios(15개), improvement-coaching-scenarios NEW(15개) |
+| 단계 | 내용 | 진입 게이트 |
+|---|---|---|
+| 0 | 코드 분석(비공개), 공개 백로그와 제한 기록 | `start`/`scan` |
+| 1 | 모든 finding을 묶은 선수 지식 DAG | 단계 0 완료 |
+| 2 | 기초 개념 | 커리큘럼 생성 |
+| 3 | 내부 메커니즘, 동작 예측 | 선수 개념 M2 |
+| 4 | 단순 모델부터 단계별 구현 진화 | 메커니즘 M3 |
+| 5 | 현재 코드 재구성 | 필수 선수 개념 M3 |
+| 6 | 약점 독립 발견 | 관련 메커니즘 M4 추론 |
+| 7 | 개선 설계와 샌드박스 구현 | 약점 이해 |
+| 8 | 현재 구조 너머의 설계 | 개선 설계 완료 |
+| 9 | 낯선 맥락으로의 전이 | 단계 8 완료, M5 판정 |
 
-## 4. 개선 백로그 형식
+숙련도는 M0(모름), M1(용어), M2(목적), M3(메커니즘), M4(장애 추론), M5(독립 판단·전이)입니다. M5는 처음 배운 세션 다음 세션에서, 새 맥락의 전이로만 인정합니다.
 
-- ID는 `<접두어>-<세 자리 번호>`입니다. 접두어는 `CORR` `TX` `DB` `CONC` `DIST` `ARCH` `PERF` `FW` `SEC` `MAINT` `OPS` 중 하나입니다. 번호는 재사용하지 않습니다.
-- 분류는 9종입니다: `VERIFIED_CORRECT`(백로그 제외), `VALID_TRADEOFF`, `TECHNICAL_DEBT`, `ANTI_PATTERN`, `ARCHITECTURAL_WEAKNESS`, `KNOWLEDGE_GAP`, `CONFIRMED_DEFECT`, `POTENTIAL_DEFECT`, `UNVERIFIED`.
-- 상태는 12종입니다: `DISCOVERED` → `NEEDS_VERIFICATION`/`VERIFIED` → `COACHING` → `DESIGN_PROPOSED` → `DESIGN_REVIEWED` → `IMPLEMENTED` → `VALIDATION_PENDING` → `RESOLVED`, 그리고 `DEFERRED`, `ACCEPTED_RISK`, `STALE`. `RESOLVED`는 `verify`만 설정합니다.
-- 표 열: ID, Finding, Severity, Confidence, Impact, Learning Value, Effort, Status.
-- 우선순위는 점수를 곱해 계산하지 않습니다. 규칙(보안·정합성 우선, 신뢰도, 의존 관계, 학습 가치, 준비도)과 근거 문장으로 정합니다.
+## 4. 공개 범위 규칙
 
-## 5. 학습 기록
+- 학습 모드에서는 finding의 ID, 중립 제목, 영역, 범위, 심각도, 신뢰도, 선수 지식, 학습 목표, 준비 상태만 보입니다.
+- 원인, 실패 메커니즘, 발생 조건, 반례, 해법 패턴은 해당 단계에 도달하거나 `reveal`, `audit`, `diagnose <ID> direct`, `full`로 요청할 때 공개합니다.
+- 테마 이름, 개념 이름, 추천 근거, 샌드박스 파일 이름도 같은 규칙을 따릅니다.
+- 심각한 보안·데이터 정합성 결함은 학습 순서와 관계없이 즉시 알립니다.
+- 이 구분은 학습 장치입니다. 기록 파일은 로컬에 있어 직접 열어 볼 수 있습니다.
 
-- 기본 위치는 `~/.claude/critical-rederive-data/`입니다. 분석 대상 저장소에는 아무것도 쓰지 않습니다.
-- 첫 세션에서 저장 여부를 묻고, 동의한 뒤에만 디렉터리를 만듭니다. 저장하지 않아도 모든 명령을 쓸 수 있습니다. 다만 `backlog`, `next`, ID 기반 명령은 같은 세션 안의 결과만 다룹니다.
-- 저장소별로 `improvement-backlog.md`(색인), `improvements/<ID>/`(진단·설계·검증·코칭 로그), `quality-scorecard.md`, `systemic-weaknesses.md`를 둡니다. finding 원본은 `improvements/<ID>/diagnosis.md` 하나입니다.
-- 저장소 ID는 `<폴더명>-<git toplevel 실제 경로의 sha256 앞 12자리>`입니다.
-- 비밀값·고객 데이터·운영 호스트·긴 코드 발췌는 저장하지 않습니다.
-- 복습 간격은 1·3·7·14·30일 고정 사다리입니다. FSRS나 SM-2가 아닙니다.
+## 5. 샌드박스
 
-## 6. 원본 Rederive와 다른 점
+- 위치: `~/.claude/critical-rederive-sandbox/<저장소 ID>/<커리큘럼 ID>/<개념 ID>/`. 처음 `lab`에서 동의를 받습니다.
+- 회사 코드를 복사하지 않고 합성 예제를 씁니다. 비밀값·운영 설정·고객 데이터는 넣지 않습니다.
+- 실행 전에 격리 조건(운영 자격 증명 없음, 파일·네트워크 범위, 의존성 설치 없음, 자원 제한)을 확인합니다. 하나라도 확인하지 못하면 실행하지 않고 명령만 안내합니다.
+- 디렉터리를 나눈 것은 보안 격리가 아닙니다.
+- 샌드박스 테스트 통과는 학습 상태(`SANDBOX_VALIDATED`)만 바꿉니다. 실제 코드의 `RESOLVED`는 `verify`만 설정합니다.
+
+## 6. 상태와 기록
+
+- finding 상태는 세 가지를 따로 기록합니다.
+  - 검증: `DISCOVERED`, `NEEDS_VERIFICATION`, `VERIFIED`, `STALE`
+  - 학습: `PREREQUISITES_PENDING`부터 `LEARNING_COMPLETED`까지 14종
+  - 실제 코드 개선: `UNCHANGED`, `PROPOSED`, `IMPLEMENTED_IN_APPLICATION`, `VALIDATION_PENDING`, `RESOLVED`, `DEFERRED`, `ACCEPTED_RISK`
+- 개념 상태는 `NOT_STARTED`부터 `NEEDS_REINFORCEMENT`까지 8종입니다.
+- 기록 위치는 `~/.claude/critical-rederive-data/`입니다. 저장소별로 `curriculum/`, `findings/public-backlog.md`, `improvements/<ID>/`, `sessions/current-session.md`, `exercises/`, `evolution/`을 둡니다. finding 원본은 `improvements/<ID>/diagnosis.md` 하나입니다.
+- v0.2 기록(`improvement-backlog.md`, 단일 `Status`)은 첫 세션에서 변환합니다. 원본 파일은 지우지 않습니다.
+- 첫 세션에서 저장 여부를 묻고, 동의한 뒤에만 디렉터리를 만듭니다. 저장하지 않으면 `resume`을 쓸 수 없습니다.
+- 비밀값·고객 데이터·운영 호스트·긴 코드 발췌는 저장하지 않습니다. 복습 간격은 1·3·7·14·30일 고정 사다리입니다.
+
+## 6.1 원본 Rederive와 다른 점
 
 | 항목 | Rederive | critical-rederive |
 |---|---|---|
-| 코드의 위치 | 학습자가 도달할 정답 | 불변식으로 검증할 증거 |
-| 학습 지도 | 설계 결정 목록 | 검증된 finding에 연결된 학습 항목 |
-| 답 공개 | 요청해도 공개 안 함 | 명시 요청 시, 또는 힌트 4단계 뒤에도 진전이 없을 때 공개. 심각한 보안·정합성 결함은 즉시 공개 |
-| 평가 | 점수 없음 | 학습자 숙련도 0~5, 코드 품질 점수 0~5를 따로 운영 |
-| 결과물 | 이해 | 이해 + 개선 백로그, 개선 설계, 전후 검증 |
+| 시작점 | 코드베이스의 근본 문제 | 가장 낮은 관련 기초 개념. 코드는 단계 5에서 등장 |
+| 코드의 위치 | 학습자가 도달할 정답 | 불변식으로 검증하고 넘어설 대상 |
+| 학습 지도 | 숨긴 설계 결정 목록 | 공개된 커리큘럼. finding의 원인과 해법만 단계별 공개 |
+| 답 공개 | 요청해도 공개 안 함 | 명시 요청 시 즉시, 이후 평가는 보조로 기록 |
+| 평가 | 점수 없음 | 개념별 M0~M5, 단계 사이 게이트 |
 | 상태 저장 | `<repo>/.rederive/` | 저장소 밖, 동의 후 |
-| 코드 실행 | 금지 | 승인 시 로컬 실험 허용, 테스트 상태 4단계 구분 |
-| 모드 | 1개 | 17개 |
-| 보조 스크립트 | `history.sh`, `structure.py`(Java/Kotlin 미지원) | 없음. 읽기 전용 `git`·`grep` 명령만 안내 |
-| 마무리 | 결과 카드, X 공유 링크 | 지식 정리, 상태 갱신, 복습 일정 |
+| 코드 실행 | 금지 | 승인과 격리 확인 뒤 샌드박스에서만 |
+| 마무리 | 결과 카드 | 개선 뒤에도 진화 설계와 전이 평가로 이어짐 |
 
 ## 7. 출처와 라이선스
 
