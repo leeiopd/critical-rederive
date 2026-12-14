@@ -44,19 +44,22 @@ critical-rederive는 다음 전제로 동작합니다.
 
 ### 방법 1. Claude Code 플러그인 (추천)
 
-Claude Code 세션 안에서:
+터미널에서 한 줄로 설치합니다(Claude Code 2.1.275 이상).
+
+```
+claude plugin install critical-rederive --marketplace leeiopd/critical-rederive
+```
+
+Claude Code 세션 안에서는 `/plugin install critical-rederive --marketplace leeiopd/critical-rederive`로 같은 설치를 합니다.
+
+이전 버전의 Claude Code에서는 마켓플레이스를 먼저 추가한 뒤 설치합니다.
 
 ```
 /plugin marketplace add leeiopd/critical-rederive
 /plugin install critical-rederive@critical-rederive
 ```
 
-터미널에서:
-
-```
-claude plugin marketplace add leeiopd/critical-rederive
-claude plugin install critical-rederive@critical-rederive
-```
+터미널에서는 같은 인자로 `claude plugin marketplace add ...`, `claude plugin install ...`을 실행합니다.
 
 플러그인 스킬은 플러그인 이름이 앞에 붙으므로 실행 명령은 다음과 같습니다.
 
@@ -79,7 +82,17 @@ cp -R critical-rederive/skills/critical-rederive ~/.claude/skills/
 
 실행 명령은 `/critical-rederive <mode> <대상>`입니다. 업데이트는 다시 받아서 복사합니다.
 
-두 방법 중 하나만 쓰세요. 둘 다 설치하면 같은 스킬이 두 번 보입니다.
+### 방법 3. 다른 에이전트용 (skills.sh)
+
+[skills.sh](https://skills.sh)의 설치 도구는 공개 저장소의 `skills/<name>/SKILL.md`를 읽어 여러 에이전트에 설치합니다.
+
+```
+npx skills add leeiopd/critical-rederive
+```
+
+제3자 도구이고 Node.js가 필요합니다. 작성자는 이 방법을 시험하지 않았습니다. 이 스킬은 Claude Code 기준으로 작성되어, 다른 에이전트에서는 일부 기능이 동작하지 않을 수 있습니다.
+
+한 가지 방법만 쓰세요. 여러 방법으로 설치하면 같은 스킬이 두 번 보입니다.
 
 > 아래 예시는 짧은 형식 `/critical-rederive`로 적었습니다. 플러그인으로 설치했다면 `/critical-rederive:critical-rederive`로 입력하세요.
 

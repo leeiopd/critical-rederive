@@ -44,19 +44,22 @@ Requirements: [Claude Code](https://code.claude.com) with plugin support. No oth
 
 ### Option 1: Claude Code plugin (recommended)
 
-Inside a Claude Code session:
+One line, from a terminal (Claude Code 2.1.275 or later):
+
+```
+claude plugin install critical-rederive --marketplace leeiopd/critical-rederive
+```
+
+Inside a Claude Code session, the same works as `/plugin install critical-rederive --marketplace leeiopd/critical-rederive`.
+
+On older Claude Code versions, add the marketplace first, then install:
 
 ```
 /plugin marketplace add leeiopd/critical-rederive
 /plugin install critical-rederive@critical-rederive
 ```
 
-Or from a terminal:
-
-```
-claude plugin marketplace add leeiopd/critical-rederive
-claude plugin install critical-rederive@critical-rederive
-```
+From a terminal, use `claude plugin marketplace add ...` and `claude plugin install ...` with the same arguments.
 
 Plugin skills are namespaced, so the command is:
 
@@ -79,7 +82,17 @@ cp -R critical-rederive/skills/critical-rederive ~/.claude/skills/
 
 The command is then `/critical-rederive <mode> <target>`. To update, pull and copy again.
 
-Use one option only. Installing both shows the same skill twice.
+### Option 3: Other agents via skills.sh
+
+[skills.sh](https://skills.sh) provides a cross-agent installer that reads `skills/<name>/SKILL.md` from public repositories:
+
+```
+npx skills add leeiopd/critical-rederive
+```
+
+This is a third-party tool (Node.js required) and has not been tested by the author. The skill is written for Claude Code; other agents may not support every feature it relies on.
+
+Use one option only. Installing more than one shows the same skill twice.
 
 > The examples below use the short form `/critical-rederive`. With the plugin install, type `/critical-rederive:critical-rederive` instead.
 
