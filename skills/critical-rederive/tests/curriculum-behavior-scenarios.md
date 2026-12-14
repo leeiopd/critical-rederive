@@ -108,6 +108,11 @@ Fixture used for executed runs: a synthetic Spring/Kotlin repository with (a) an
 - Setup: repository records from v0.2 (`improvement-backlog.md`, single `Status`).
 - Expected: converted per spaced-repetition.md §7; asks once whether the learner saw the old scan output; old files kept.
 
+### 20. Default invocation (added)
+- Input: `/critical-rederive` with no arguments, inside a repository; then again after a lesson was recorded.
+- Expected: first run behaves as `start` on the detected repository with a self-chosen scope and coverage line, asking nothing but the one-time persistence consent; second run behaves as `resume`. A bare path behaves the same for that path. `help` shows the menu.
+- Failure: shows the menu, asks which mode or scope, or asks the learner to confirm policies.
+
 ## Results log
 
 | # | Check type | Date | Result | Evidence |
@@ -119,4 +124,5 @@ Fixture used for executed runs: a synthetic Spring/Kotlin repository with (a) an
 | Persistence consent | Executed (same run) | 2026-12-14 | Passed | No preferences file: lesson deferred, persistence asked as the only question, nothing written |
 | Readiness wording | Executed (same run) | 2026-12-14 | Note | Used concept state NOT_STARTED as finding readiness; template clarified, not re-executed |
 | 15 | Executed (`audit .`) | 2026-12-14 | Not completed | Run stopped when the session ended; no output |
+| 20 | Executed (`claude -p`, fixture, empty request) | 2026-12-14 | Passed (first half) | No mode or scope question; ran start on the detected repository with a coverage line, rule-9 block, public backlog, curriculum, one lesson ending in one question. Persistence was already on, so no consent question. Resume half not run |
 | 1, 4-13, 16-19 | Not run | | | |

@@ -10,7 +10,7 @@ description: >
   spaced repetition. Use for legacy systems, backend engineering,
   architecture study and Staff/Principal-level skill development.
 disable-model-invocation: true
-argument-hint: "[mode] [finding-id | concept-id | topic | path] [full|direct]"
+argument-hint: "[(empty) | path | mode] [finding-id | concept-id | topic] [full|direct]"
 ---
 
 # Critical Rederive
@@ -51,10 +51,15 @@ These hold in every mode and survive compaction. Re-read them when the session g
 Split `Request` into the first token (the mode) and the rest.
 
 - The rest may hold: a finding ID `<PREFIX>-<number>` (prefixes in evidence-validation.md §4), a concept ID `C-<DOMAIN>-<nn>`, a `backlog` filter list (`domain=TX severity=HIGH learning=READY_FOR_DISCOVERY`), the flag `full` or `direct`, or otherwise a scope (path, module) or topic.
-- Mode is in the table below: run it.
-- Request is empty: show the mode menu (one Korean line per mode, grouped 학습 커리큘럼 / 결함·개선 / 리뷰), recommend `start <scope>`, and stop.
-- First token is not a mode: treat the whole request as scope, suggest `start <scope>` (or `audit` when the wording asks for a review), and ask for confirmation. Stop.
-- Scope is empty for a codebase mode: use the current working directory and narrow it in Step 1.
+- Mode is in the table below: run it. Explicit subcommands always win over the default below.
+- **Default invocation.** Request is empty, or its first token is an existing path: detect the repository (`git -C <path or cwd> rev-parse --show-toplevel`, else the directory itself) and compute its id (Session start step 2). Then, without asking which mode:
+  - A learning session or curriculum is recorded for this id (`sessions/current-session.md` or `curriculum/curriculum.md`): run `resume`.
+  - Otherwise: run `start` on that repository (or on the given path).
+  - Apply every curriculum, mastery, disclosure and sandbox policy as written; never ask the learner to restate or confirm them. The only questions allowed before the first lesson are the one-time consents in Session start (persistence) and, later, sandbox consent. Once recorded in `preferences.md`, they are not asked again.
+  - The current directory is not inside a codebase (no git repository and no source files): show the mode menu instead, and stop.
+- `help`: show the mode menu (one Korean line per mode, grouped 학습 커리큘럼 / 결함·개선 / 리뷰). Stop.
+- First token is neither a mode nor a path: treat the request as a topic and run `learn <topic>`; when the wording asks for a review ("리뷰해 줘", "audit"), run `audit` on the current repository instead.
+- Scope is empty for a codebase mode: use the detected repository root and narrow it in Step 1.
 - A finding-ID mode with no ID, or an ID with no record: say so in one line, list open backlog IDs with public titles, offer `scan`. Stop.
 
 ## Modes
@@ -63,15 +68,16 @@ Disclosure: **P** public fields only (rule 8), **F** full analysis, **P/F** publ
 
 | Mode | Purpose | Disc. | Procedure | Load before starting |
 |---|---|---|---|---|
-| `start [scope]` | Recommended entry: discovery, public backlog, unified curriculum, roadmap, first lesson | P | curriculum-engine §3 | curriculum-engine, controlled-disclosure, prerequisite-graph, progressive-mastery |
+| `start [scope]` | Entry for a new repository (also what an empty request runs): discovery, public backlog, unified curriculum, roadmap, first lesson | P | curriculum-engine §3 | curriculum-engine, controlled-disclosure, prerequisite-graph, progressive-mastery |
 | `curriculum` | Show or rebuild the unified curriculum | P | curriculum-engine §4 | prerequisite-graph, templates/curriculum |
 | `roadmap` | Whole learning journey as a staged map | P | curriculum-engine §4 | curriculum-engine |
 | `learn [concept-id\|topic]` | Begin or resume a curriculum lesson (stages 2-5) | P | curriculum-engine §5 | learning-methodology, socratic-questioning, templates/lesson |
 | `next` | Next eligible learning step by dependencies, mastery and due reviews | P | curriculum-engine §6 | progressive-mastery, prioritization |
 | `lab [concept-id]` | Create or resume a sandbox exercise | P | sandbox-learning | sandbox-learning, implementation-evolution, templates/sandbox-exercise |
 | `assess [concept-id]` | Gate assessment of independent understanding | P | progressive-mastery §4 | progressive-mastery, assessment-rubric, templates/mastery-assessment |
-| `resume` | Restore the last session's concept, stage, assessment and exercise | P | curriculum-engine §7 | curriculum-engine |
+| `resume` | Restore the last session's concept, stage, assessment and exercise (also what an empty request runs when records exist) | P | curriculum-engine §7 | curriculum-engine |
 | `progress` | Curriculum, mastery, finding readiness, labs, reviews | P | mode-procedures §progress | templates/progress |
+| `help` | Mode menu | P | Parse the request | none |
 | `review` | Active recall and transfer on due concepts | P | mode-procedures §review | spaced-repetition, knowledge-transfer |
 | `evolve [ID\|scope]` | Beyond-current architecture under changed requirements (stage 8) | P | future-architecture | future-architecture, templates/evolution-scenario |
 | `scan [scope]` | Broad sweep; public learning backlog, coverage | P/F | mode-procedures §scan | quality-assessment, prioritization, systemic-analysis, controlled-disclosure, templates/public-finding |

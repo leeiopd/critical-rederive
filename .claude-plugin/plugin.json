@@ -1,6 +1,6 @@
 {
   "name": "critical-rederive",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Curriculum-first engineering learning from real codebases treated as evidence, not truth: fundamentals and mechanisms first, then code reconstruction, independent weakness discovery, sandbox remediation, beyond-current architecture and transfer. Also direct review and improvement coaching.",
   "author": {
     "name": "leeiopd",

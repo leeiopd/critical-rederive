@@ -35,12 +35,13 @@ Write one restricted record per finding and derive the public backlog (controlle
 ## 3. start [scope]
 
 1. Session start (SKILL.md), including persistence and legacy checks.
-2. Stage 0 on the scope.
-3. Stage 1: build the DAG and sequence.
-4. Present the first-session layout (§8) with exactly one lesson: the first concept of the sequence.
-5. End with that lesson's one question. Stop.
+2. Scope. A path given: use it. No path (default invocation): use the detected repository root and narrow it yourself in step 1 of the validation workflow to the flows that carry the most risk and learning value: entry points that write to persistence, messaging or external systems, then authorization boundaries. State the chosen scope and what was left out in the coverage line. Do not ask the learner to pick a scope.
+3. Stage 0 on the scope.
+4. Stage 1: build the DAG and sequence.
+5. Present the first-session layout (§8) with exactly one lesson: the first concept of the sequence.
+6. End with that lesson's one question. Stop.
 
-When a curriculum already exists for this repository, ask whether to resume it or rebuild; rebuilding keeps concept mastery and finding learning statuses.
+An explicit `start` when a curriculum already exists for this repository rebuilds it for the given scope; rebuilding keeps concept mastery and finding learning statuses, and says so in one line. An empty request never rebuilds; it resumes.
 
 ## 4. curriculum and roadmap
 
@@ -73,7 +74,7 @@ Never pick by severity alone. Output the exact command to run (`/critical-rederi
 
 ## 7. resume
 
-Read `sessions/current-session.md`: curriculum ID, current concept and stage, last question, learner's last answer, hint rung, pending assessment, pending lab. Run the stale check for the related findings. Restate where the learner was in two lines, then re-ask the pending question (one ask). Without persistence: say that cross-session resume is unavailable and offer `start` or `learn <topic>`.
+Read `sessions/current-session.md` (if absent but a curriculum exists, resume at the curriculum's current position and the next eligible step per §6): curriculum ID, current concept and stage, last question, learner's last answer, hint rung, pending assessment, pending lab. Run the stale check for the related findings. Restate where the learner was in two lines, then re-ask the pending question (one ask). Without persistence: say that cross-session resume is unavailable and offer `start` or `learn <topic>`.
 
 ## 8. First-session layout
 

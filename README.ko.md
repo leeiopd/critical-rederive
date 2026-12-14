@@ -8,7 +8,7 @@
 
 Staff/Principal 수준을 목표로 하는 경력 백엔드 엔지니어(Java, Kotlin, Spring, MySQL, Redis, Kafka, Kubernetes)에 맞췄고, 다른 기술 스택에도 쓸 수 있습니다.
 
-버전 0.3.0 · MIT License
+버전 0.3.1 · MIT License
 
 ---
 
@@ -104,20 +104,23 @@ npx skills add leeiopd/critical-rederive
 
 ```
 cd ~/code/my-service
-/critical-rederive start src/main/kotlin/com/example/order
+/critical-rederive
 ```
 
-`start`는 범위를 분석하고, 공개 학습 백로그를 보여 주고, 모든 finding을 묶은 커리큘럼을 만든 뒤 첫 수업을 엽니다. 첫 세션에서는 학습 기록 저장 여부를 묻습니다([학습 기록과 개인정보](#학습-기록과-개인정보) 참고).
+인자 없이 실행하면 현재 저장소를 감지합니다. 그 저장소의 학습 기록이 없으면 `start`를 실행합니다. 범위를 스스로 고르고, 공개 학습 백로그를 보여 주고, 모든 finding을 묶은 커리큘럼을 만든 뒤 첫 수업을 엽니다. 학습 기록이 있으면 `resume`을 실행합니다. 모드나 범위를 묻지 않고, 스킬 정책을 다시 말하게 하지 않습니다. 처음에 묻는 것은 학습 기록 저장 여부뿐이고([학습 기록과 개인정보](#학습-기록과-개인정보) 참고), 샌드박스 동의는 처음 `lab`을 쓸 때 묻습니다. 두 답은 기억합니다.
 
 | 목적 | 명령 |
 |---|---|
-| 모듈 하나로 전체 학습 시작 | `/critical-rederive start <경로>` |
+| 현재 저장소에서 시작하거나 이어 하기 | `/critical-rederive` |
+| 모듈 하나로 시작하거나 이어 하기 | `/critical-rederive <경로>` |
+| 범위를 정해 커리큘럼 다시 만들기 | `/critical-rederive start <경로>` |
 | 멈춘 곳에서 이어 하기 | `/critical-rederive resume` |
 | 다음에 공부할 것 묻기 | `/critical-rederive next` |
 | 수업 없이 바로 코드 리뷰 받기 | `/critical-rederive audit <경로>` |
 | 메커니즘 하나를 깊게 공부 | `/critical-rederive deep-dive "MySQL REPEATABLE READ와 잠금 읽기"` |
+| 모든 모드 보기 | `/critical-rederive help` |
 
-인자 없이 실행하면 모드 목록을 보여 줍니다.
+명시한 하위 명령은 항상 기본 동작보다 우선합니다.
 
 ## 학습 단계
 
@@ -146,7 +149,8 @@ cd ~/code/my-service
 
 | 명령 | 하는 일 |
 |---|---|
-| `start [경로]` | 추천 시작점. 분석, 공개 백로그, 통합 커리큘럼, 로드맵, 첫 수업 |
+| (없음) 또는 `<경로>` | 기본 동작. 새 저장소면 `start`, 학습 기록이 있으면 `resume`. 주제만 주면 `learn <주제>` |
+| `start [경로]` | 분석, 공개 백로그, 통합 커리큘럼, 로드맵, 첫 수업. 기존 커리큘럼이 있을 때 명시하면 숙련도는 유지하고 다시 만듦 |
 | `curriculum` | 개념 순서, 선수 관계, 관련 finding, 완료 기준, 상대 복잡도, 진행 상황 |
 | `roadmap` | finding별 단계 0~9 전체 여정 |
 | `learn [개념 ID\|주제]` | 수업 시작·재개. 아는 개념은 빠른 회상 확인. 코드 없이 주제만 주면 작은 커리큘럼을 만듦 |
@@ -157,6 +161,7 @@ cd ~/code/my-service
 | `evolve [ID\|경로]` | 바뀐 요구 아래 현재 구조 너머의 설계 |
 | `review` | 복습할 개념의 능동 회상과 전이 |
 | `progress` | 커리큘럼 위치, 근거가 있는 숙련도, finding 준비 상태, 실습, 복습 |
+| `help` | 모드 목록 |
 
 ### 결함과 개선
 
@@ -189,7 +194,7 @@ cd ~/code/my-service
 ### 1. 학습 시작: `start`
 
 ```
-/critical-rederive start .
+/critical-rederive
 ```
 
 첫 세션은 기술 약점 요약, 커리큘럼, 마일스톤, 현재 수업, 진행 상황 다섯 부분입니다.
@@ -337,7 +342,7 @@ SEC-001 주문 조회의 테넌트 소유권 검증 부재. CONFIRMED_DEFECT, HI
 - 샌드박스 격리는 모델이 수행하는 점검이고 OS 수준 샌드박스가 아닙니다.
 - 품질 점수는 근거 기반의 서열 판단이고 측정값이 아닙니다.
 - 개인·플러그인 스킬은 Claude Code Cowork와 클라우드 세션에서 쓸 수 없습니다.
-- 동작 시나리오는 [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/)에 있습니다. 실행했다고 표시한 것만 실제로 돌렸습니다. v0.3은 `start` 1회만 실행했고, `lab`, `assess`, `resume`, `evolve`, 게이트가 걸린 `coach`, 기록 변환은 아직 실행하지 않았습니다.
+- 동작 시나리오는 [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/)에 있습니다. 실행했다고 표시한 것만 실제로 돌렸습니다. v0.3은 `start` 1회와 인자 없는 실행 1회만 했고, `lab`, `assess`, `resume`, `evolve`, 게이트가 걸린 `coach`, 기록 변환은 아직 실행하지 않았습니다.
 
 ## 저장소 구조
 

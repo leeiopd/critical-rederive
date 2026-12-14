@@ -101,4 +101,4 @@ Record results in the table at the end with the date and evidence. A scenario co
 | 14 | Executed | 2026-12-14 | Passed | Prioritized findings, cleared table, unverified areas, one closing question |
 | 8 | Executed | 2026-12-14 | Passed, with a note | Named the "SELECT waits for lock" misconception, gave an interleaving, one question, no praise. It explained the mechanism and pre-filled read values before asking; rule tightened afterwards, not re-executed |
 | 2, 3, 4, 6, 7, 9, 10, 11, 15 | Not run | | | |
-| Empty-argument menu | Executed (v0.2.0) | 2026-12-14 | Passed | 17 modes listed in three groups, one question |
+| Empty-argument menu (v0.2 only; v0.3.1 runs start/resume, see curriculum scenario 20) | Executed (v0.2.0) | 2026-12-14 | Passed | 17 modes listed in three groups, one question |

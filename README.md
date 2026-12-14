@@ -8,7 +8,7 @@ Learning is **curriculum-first**: fundamentals, internal mechanisms and progress
 
 It is tuned for experienced backend engineers (Java, Kotlin, Spring, MySQL, Redis, Kafka, Kubernetes) who want to grow toward Staff or Principal level, but it works on any stack.
 
-Version 0.3.0 · MIT License
+Version 0.3.1 · MIT License
 
 ---
 
@@ -104,20 +104,23 @@ Use one option only. Installing more than one shows the same skill twice.
 
 ```
 cd ~/code/my-service
-/critical-rederive start src/main/kotlin/com/example/order
+/critical-rederive
 ```
 
-`start` analyzes the scope, shows a public learning backlog, builds one curriculum for all findings, and opens the first lesson. On the first session it asks whether to keep learning records (see [Learning records and privacy](#learning-records-and-privacy)).
+With no arguments it detects the current repository. If there is no learning record for it, it runs `start`: it picks a high-value scope itself, shows a public learning backlog, builds one curriculum for all findings, and opens the first lesson. If a learning session exists, it runs `resume`. It does not ask which mode or scope, and it never asks you to restate its policies. The only first-time question is whether to keep learning records (see [Learning records and privacy](#learning-records-and-privacy)); sandbox consent is asked on the first `lab`. Both answers are remembered.
 
 | Goal | Command |
 |---|---|
-| Start a full learning program on a module | `/critical-rederive start <path>` |
+| Start or continue in the current repository | `/critical-rederive` |
+| Start or continue on one module | `/critical-rederive <path>` |
+| Rebuild the curriculum for a scope | `/critical-rederive start <path>` |
 | Continue where you stopped | `/critical-rederive resume` |
 | Ask what to study next | `/critical-rederive next` |
 | Get a direct professional review, no lessons | `/critical-rederive audit <path>` |
 | Study one mechanism in depth | `/critical-rederive deep-dive "MySQL REPEATABLE READ and locking reads"` |
+| Show all modes | `/critical-rederive help` |
 
-With no arguments it shows the mode menu.
+Explicit subcommands always take precedence over the default.
 
 ## The learning journey
 
@@ -146,7 +149,8 @@ The skill runs only when you invoke it (`disable-model-invocation: true`). Claud
 
 | Command | What it does |
 |---|---|
-| `start [path]` | Recommended entry point. Discovery, public backlog, unified curriculum, roadmap, first lesson. |
+| (none) or `<path>` | Default: `start` for a new repository, `resume` when a learning session exists. A bare topic runs `learn <topic>`. |
+| `start [path]` | Discovery, public backlog, unified curriculum, roadmap, first lesson. An explicit `start` on an existing curriculum rebuilds it, keeping mastery. |
 | `curriculum` | The curriculum: concepts in order, prerequisites, related findings, completion criteria, relative complexity, progress. |
 | `roadmap` | The whole journey, stage by stage, per finding. |
 | `learn [concept-id\|topic]` | Start or resume a lesson. Known concepts get a rapid recall check. Without a codebase it builds a small topic curriculum. |
@@ -157,6 +161,7 @@ The skill runs only when you invoke it (`disable-model-invocation: true`). Claud
 | `evolve [ID\|path]` | Beyond-current architecture under changed requirements. |
 | `review` | Active recall and transfer on due concepts. |
 | `progress` | Curriculum position, mastery with evidence, finding readiness, labs, reviews. |
+| `help` | The mode menu. |
 
 ### Findings and improvement
 
@@ -189,7 +194,7 @@ The outputs below are shortened and translated. The skill answers in Korean by d
 ### 1. Starting a program: `start`
 
 ```
-/critical-rederive start .
+/critical-rederive
 ```
 
 The first session has five parts: technical weakness summary, curriculum, milestones, current lesson, progress.
@@ -337,7 +342,7 @@ The analyzed repository is read-only. Without your explicit approval the skill d
 - Sandbox isolation is a set of checks the model performs, not an OS-level sandbox.
 - Quality scores are ordinal judgments based on evidence, not measurements.
 - Personal and plugin skills are not available in Claude Code Cowork or cloud sessions.
-- Behavioral scenarios are documented in [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/). Only the ones marked as executed there were run. For v0.3 that is one `start` run; `lab`, `assess`, `resume`, `evolve`, gated `coach` and record conversion have not been executed yet.
+- Behavioral scenarios are documented in [`skills/critical-rederive/tests/`](skills/critical-rederive/tests/). Only the ones marked as executed there were run. For v0.3 that is one `start` run and one default (no-argument) run; `lab`, `assess`, `resume`, `evolve`, gated `coach` and record conversion have not been executed yet.
 
 ## Repository layout
 
