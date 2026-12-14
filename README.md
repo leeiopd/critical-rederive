@@ -28,4 +28,4 @@ cp -R critical-rederive/skills/critical-rederive ~/.claude/skills/
 
 ## 라이선스
 
-MIT. [LICENSE](LICENSE)에 이 저장소와 원본 Rederive의 고지를 함께 담았습니다.
+MIT. 이 저장소의 라이선스는 [LICENSE](LICENSE)에, 원본 Rederive의 MIT 고지는 [NOTICE](NOTICE)에 있습니다.
