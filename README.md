@@ -25,3 +25,7 @@ cp -R critical-rederive/skills/critical-rederive ~/.claude/skills/
 ## 사용법·구성·출처
 
 [skills/critical-rederive/README.md](skills/critical-rederive/README.md)를 보세요. Rederive(MIT, Eric Zou)를 참고해 작성했고, 원본 라이선스 전문과 차이점은 그 문서에 있습니다.
+
+## 라이선스
+
+MIT. [LICENSE](LICENSE)에 이 저장소와 원본 Rederive의 고지를 함께 담았습니다.

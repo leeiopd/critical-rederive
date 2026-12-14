@@ -8,5 +8,13 @@
   },
   "homepage": "https://github.com/leeiopd/critical-rederive",
   "repository": "https://github.com/leeiopd/critical-rederive",
-  "keywords": ["learning", "code-review", "architecture", "socratic", "backend", "skill"]
+  "keywords": [
+    "learning",
+    "code-review",
+    "architecture",
+    "socratic",
+    "backend",
+    "skill"
+  ],
+  "license": "MIT"
 }
